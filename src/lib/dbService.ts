@@ -460,7 +460,9 @@ export const dbService = {
       updates.reminderMessage !== undefined ||
       updates.preexistingConditions !== undefined ||
       updates.currentMedications !== undefined ||
-      updates.medicalHistory !== undefined
+      updates.medicalHistory !== undefined ||
+      updates.maintenanceContacts !== undefined ||
+      updates.followUpSentFor !== undefined
     ) {
       const target =
         updatedLocal ||
@@ -471,6 +473,8 @@ export const dbService = {
           preexistingConditions: updates.preexistingConditions,
           currentMedications: updates.currentMedications,
           medicalHistory: updates.medicalHistory,
+          maintenanceContacts: updates.maintenanceContacts,
+          followUpSentFor: updates.followUpSentFor,
         } as Client);
       payload.notes = encodeClientNotes(target);
     }
@@ -1470,6 +1474,10 @@ function encodeClientNotes(c: Partial<Client>): string | null {
   if (c.medicalHistory && c.medicalHistory.trim()) {
     meta.medicalHistory = c.medicalHistory.trim();
   }
+  if (c.maintenanceContacts && Object.keys(c.maintenanceContacts).length > 0) {
+    meta.maintenanceContacts = c.maintenanceContacts;
+  }
+  if (c.followUpSentFor) meta.followUpSentFor = c.followUpSentFor;
   const hasMeta = Object.keys(meta).length > 0;
   if (!cleanNotes && !hasMeta) return null;
   return `${cleanNotes || ''}${hasMeta ? `${META_MARKER}${JSON.stringify(meta)}${META_END}` : ''}`;
@@ -1514,6 +1522,8 @@ function mapClient(c: any): Client {
     preexistingConditions?: string[];
     currentMedications?: string;
     medicalHistory?: string;
+    maintenanceContacts?: Client['maintenanceContacts'];
+    followUpSentFor?: string;
   }>(c.notes);
   return {
     id: c.id, name: c.name, phone: c.phone || '', email: c.email || '',
@@ -1525,6 +1535,8 @@ function mapClient(c: any): Client {
     preexistingConditions: meta.preexistingConditions,
     currentMedications: meta.currentMedications,
     medicalHistory: meta.medicalHistory,
+    maintenanceContacts: meta.maintenanceContacts,
+    followUpSentFor: meta.followUpSentFor,
     hasMedicalAlert: c.has_medical_alert || false,
     medicalAlertDescription: c.medical_alert_description,
     createdAt: c.created_at,

@@ -10,6 +10,7 @@ import FinalizeSessionModal from '@/components/FinalizeSessionModal';
 import { formatTime12 } from '@/lib/timeUtils';
 import { getAptPayments, getPaymentOption, isMixedPayment } from '@/lib/payments';
 import { useAuth } from '@/context/AuthContext';
+import { computeFollowUps, computeMaintenance, loadMaintenanceSettings } from '@/lib/maintenance';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -165,6 +166,16 @@ export default function DashboardPage() {
   });
   const todayCapitalized = today.charAt(0).toUpperCase() + today.slice(1);
 
+  const avisoSettings = loadMaintenanceSettings();
+  const maintenanceDue = isLoading
+    ? []
+    : computeMaintenance(clients, appointments, avisoSettings).filter((i) => i.status === 'vencido');
+  const followUpsPending = isLoading
+    ? []
+    : computeFollowUps(clients, appointments, avisoSettings).filter((f) => !f.sent);
+  const dueMasaje = maintenanceDue.filter((i) => i.discipline === 'masaje').length;
+  const duePodologia = maintenanceDue.length - dueMasaje;
+
   return (
     <div className="flex flex-col w-full gap-space-md pb-8">
       {/* Saludo Personalizado */}
@@ -200,6 +211,45 @@ export default function DashboardPage() {
           </p>
         </div>
       </section>
+
+      {/* Seguimiento post-servicio */}
+      {followUpsPending.length > 0 && (
+        <Link
+          href="/mantenimiento?vista=seguimiento"
+          className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 to-amber-50 border border-pink-200 shadow-xs hover:brightness-[0.98] transition-all"
+        >
+          <span className="material-symbols-outlined fill-1 text-[26px] text-pink-500">favorite</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-pink-900">
+              Pregunta cómo se sienten {followUpsPending.length === 1 ? 'a' : 'a estos'} {followUpsPending.length} cliente{followUpsPending.length !== 1 ? 's' : ''}
+            </p>
+            <p className="text-xs text-pink-800/80 truncate">
+              {followUpsPending.slice(0, 3).map((f) => f.client.name.split(' ')[0]).join(', ')}
+              {followUpsPending.length > 3 ? ` y ${followUpsPending.length - 3} más` : ''} — atendidos estos días
+            </p>
+          </div>
+          <span className="material-symbols-outlined text-pink-600">chevron_right</span>
+        </Link>
+      )}
+
+      {/* Alerta de mantenimiento */}
+      {maintenanceDue.length > 0 && (
+        <Link
+          href="/mantenimiento?vista=mantenimiento"
+          className="flex items-center gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 shadow-xs hover:bg-rose-100 transition-colors"
+        >
+          <span className="material-symbols-outlined text-[26px] text-rose-700">notifications_active</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-rose-900">
+              {maintenanceDue.length} cliente{maintenanceDue.length !== 1 ? 's' : ''} les toca su mantenimiento
+            </p>
+            <p className="text-xs text-rose-800/80">
+              {dueMasaje} de masaje · {duePodologia} de podología — toca para enviarles WhatsApp
+            </p>
+          </div>
+          <span className="material-symbols-outlined text-rose-700">chevron_right</span>
+        </Link>
+      )}
 
       {/* Acciones Rápidas */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
