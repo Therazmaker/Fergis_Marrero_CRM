@@ -28,12 +28,12 @@ const TAGS_VERSION = 'v2-sin-predefinidas';
 function getStoredTags(): string[] {
   if (typeof window === 'undefined') return DEFAULT_TAGS;
   try {
-    if (localStorage.getItem('adranna_client_tags_version') !== TAGS_VERSION) {
-      localStorage.removeItem('adranna_client_tags');
-      localStorage.setItem('adranna_client_tags_version', TAGS_VERSION);
+    if (localStorage.getItem('fergis_client_tags_version') !== TAGS_VERSION) {
+      localStorage.removeItem('fergis_client_tags');
+      localStorage.setItem('fergis_client_tags_version', TAGS_VERSION);
       return DEFAULT_TAGS;
     }
-    const raw = localStorage.getItem('adranna_client_tags');
+    const raw = localStorage.getItem('fergis_client_tags');
     if (!raw) return DEFAULT_TAGS;
     const parsed: string[] = JSON.parse(raw);
     const cleaned = parsed.filter(
@@ -48,7 +48,7 @@ function getStoredTags(): string[] {
 function saveStoredTags(tags: string[]) {
   if (typeof window === 'undefined') return;
   const cleaned = tags.filter((t) => t && t.trim() !== '' && !t.toLowerCase().includes('vip'));
-  localStorage.setItem('adranna_client_tags', JSON.stringify(cleaned));
+  localStorage.setItem('fergis_client_tags', JSON.stringify(cleaned));
 }
 
 // ─── Opciones comunes de Enfermedades Preexistentes ──────────────────────────
@@ -484,12 +484,12 @@ export default function ClientesPage() {
 
   const changeView = (mode: 'cards' | 'list') => {
     setViewMode(mode);
-    localStorage.setItem('adranna_clients_view', mode);
+    localStorage.setItem('fergis_clients_view', mode);
   };
 
   // Recordar la vista elegida
   useEffect(() => {
-    const saved = localStorage.getItem('adranna_clients_view');
+    const saved = localStorage.getItem('fergis_clients_view');
     if (saved === 'list' || saved === 'cards') setViewMode(saved);
   }, []);
 

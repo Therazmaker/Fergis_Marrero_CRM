@@ -37,7 +37,7 @@ export interface PendingSyncItem {
   createdAt: string;
 }
 
-const QUEUE_KEY = 'adranna_offline_queue';
+const QUEUE_KEY = 'fergis_offline_queue';
 
 function generateUUID(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -76,7 +76,7 @@ function writeLocal<T>(key: string, value: T): void {
 
 function notifySyncSubscribers() {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('adranna-sync-change'));
+    window.dispatchEvent(new CustomEvent('fergis-sync-change'));
   }
 }
 
@@ -217,7 +217,7 @@ export const dbService = {
   // ─── GASTOS Y CONTABILIDAD ──────────────────────────────────────────────────
 
   async getExpenses(): Promise<Expense[]> {
-    const cached = readLocal<Expense[]>('adranna_expenses', []);
+    const cached = readLocal<Expense[]>('fergis_expenses', []);
 
     if (isSupabaseConfigured() && isBrowserOnline()) {
       await this.syncPendingQueue();
@@ -238,7 +238,7 @@ export const dbService = {
             createdAt: e.created_at,
           }));
           if (mapped.length > 0 || cached.length === 0) {
-            writeLocal('adranna_expenses', mapped);
+            writeLocal('fergis_expenses', mapped);
             return mapped;
           }
         }
@@ -254,8 +254,8 @@ export const dbService = {
     const id = generateUUID();
     const newExp: Expense = { id, ...exp, createdAt: new Date().toISOString() };
 
-    const current = readLocal<Expense[]>('adranna_expenses', []);
-    writeLocal('adranna_expenses', [newExp, ...current]);
+    const current = readLocal<Expense[]>('fergis_expenses', []);
+    writeLocal('fergis_expenses', [newExp, ...current]);
 
     const row = {
       id,
@@ -304,9 +304,9 @@ export const dbService = {
   },
 
   async deleteExpense(id: string): Promise<boolean> {
-    const current = readLocal<Expense[]>('adranna_expenses', []);
+    const current = readLocal<Expense[]>('fergis_expenses', []);
     writeLocal(
-      'adranna_expenses',
+      'fergis_expenses',
       current.filter((e) => e.id !== id)
     );
 
@@ -346,7 +346,7 @@ export const dbService = {
 
   async getClients(): Promise<Client[]> {
     if (!isSupabaseConfigured()) return INITIAL_CLIENTS;
-    const cached = readLocal<Client[]>('adranna_clients', []);
+    const cached = readLocal<Client[]>('fergis_clients', []);
 
     if (isBrowserOnline()) {
       await this.syncPendingQueue();
@@ -357,7 +357,7 @@ export const dbService = {
           .order('created_at', { ascending: false });
         if (!error && data) {
           const mapped = data.map(mapClient);
-          writeLocal('adranna_clients', mapped);
+          writeLocal('fergis_clients', mapped);
           return mapped;
         }
       } catch (err) {
@@ -373,8 +373,8 @@ export const dbService = {
     const createdAt = new Date().toISOString();
     const newClient: Client = { id, ...client, createdAt };
 
-    const current = readLocal<Client[]>('adranna_clients', []);
-    writeLocal('adranna_clients', [newClient, ...current]);
+    const current = readLocal<Client[]>('fergis_clients', []);
+    writeLocal('fergis_clients', [newClient, ...current]);
 
     if (!isSupabaseConfigured()) return newClient;
 
@@ -417,7 +417,7 @@ export const dbService = {
       }
       const mapped = mapClient(data);
       writeLocal(
-        'adranna_clients',
+        'fergis_clients',
         [mapped, ...current.filter((c) => c.id !== id)]
       );
       return mapped;
@@ -434,7 +434,7 @@ export const dbService = {
   },
 
   async updateClient(id: string, updates: Partial<Omit<Client, 'id' | 'createdAt'>>): Promise<Client | null> {
-    const current = readLocal<Client[]>('adranna_clients', []);
+    const current = readLocal<Client[]>('fergis_clients', []);
     let updatedLocal: Client | null = null;
     const nextList = current.map((c) => {
       if (c.id === id) {
@@ -443,7 +443,7 @@ export const dbService = {
       }
       return c;
     });
-    writeLocal('adranna_clients', nextList);
+    writeLocal('fergis_clients', nextList);
 
     if (!isSupabaseConfigured()) return updatedLocal;
 
@@ -524,9 +524,9 @@ export const dbService = {
   },
 
   async deleteClient(id: string): Promise<boolean> {
-    const current = readLocal<Client[]>('adranna_clients', []);
+    const current = readLocal<Client[]>('fergis_clients', []);
     writeLocal(
-      'adranna_clients',
+      'fergis_clients',
       current.filter((c) => c.id !== id)
     );
 
@@ -568,7 +568,7 @@ export const dbService = {
 
   async getAppointments(): Promise<Appointment[]> {
     if (!isSupabaseConfigured()) return INITIAL_APPOINTMENTS;
-    const cached = readLocal<Appointment[]>('adranna_appointments', []).map((a) => {
+    const cached = readLocal<Appointment[]>('fergis_appointments', []).map((a) => {
       const isMasaje = a.discipline === 'masaje' || /masaj|corporal|relaj|descontract|piedras|reduct/i.test(a.serviceName || '');
       return {
         ...a,
@@ -585,7 +585,7 @@ export const dbService = {
           .order('appointment_date', { ascending: true });
         if (!error && data) {
           const mapped = data.map(mapAppointment);
-          writeLocal('adranna_appointments', mapped);
+          writeLocal('fergis_appointments', mapped);
           return mapped;
         }
       } catch {
@@ -600,8 +600,8 @@ export const dbService = {
     const id = generateUUID();
     const newApt: Appointment = { id, ...apt };
 
-    const current = readLocal<Appointment[]>('adranna_appointments', []);
-    writeLocal('adranna_appointments', [newApt, ...current]);
+    const current = readLocal<Appointment[]>('fergis_appointments', []);
+    writeLocal('fergis_appointments', [newApt, ...current]);
 
     if (!isSupabaseConfigured()) return newApt;
 
@@ -636,7 +636,7 @@ export const dbService = {
       }
       const mapped = mapAppointment(data);
       writeLocal(
-        'adranna_appointments',
+        'fergis_appointments',
         [mapped, ...current.filter((a) => a.id !== id)]
       );
       return mapped;
@@ -653,7 +653,7 @@ export const dbService = {
   },
 
   async updateAppointment(id: string, updates: Partial<Appointment>): Promise<Appointment | null> {
-    const current = readLocal<Appointment[]>('adranna_appointments', []);
+    const current = readLocal<Appointment[]>('fergis_appointments', []);
     let updatedLocal: Appointment | null = null;
     const nextList = current.map((a) => {
       if (a.id === id) {
@@ -662,7 +662,7 @@ export const dbService = {
       }
       return a;
     });
-    writeLocal('adranna_appointments', nextList);
+    writeLocal('fergis_appointments', nextList);
 
     if (!isSupabaseConfigured()) return updatedLocal;
 
@@ -740,9 +740,9 @@ export const dbService = {
   },
 
   async deleteAppointment(id: string): Promise<boolean> {
-    const current = readLocal<Appointment[]>('adranna_appointments', []);
+    const current = readLocal<Appointment[]>('fergis_appointments', []);
     writeLocal(
-      'adranna_appointments',
+      'fergis_appointments',
       current.filter((a) => a.id !== id)
     );
 
@@ -783,7 +783,7 @@ export const dbService = {
   // ─── PROFESIONALES / EQUIPO ──────────────────────────────────────────────────
 
   async getProfessionals(): Promise<Professional[]> {
-    const cached = readLocal<Professional[]>('adranna_professionals', []);
+    const cached = readLocal<Professional[]>('fergis_professionals', []);
 
     if (isSupabaseConfigured() && isBrowserOnline()) {
       await this.syncPendingQueue();
@@ -803,7 +803,7 @@ export const dbService = {
             active: p.active ?? true,
             createdAt: p.created_at,
           }));
-          writeLocal('adranna_professionals', mapped);
+          writeLocal('fergis_professionals', mapped);
           return mapped;
         }
       } catch {
@@ -818,8 +818,8 @@ export const dbService = {
     const id = generateUUID();
     const newProf: Professional = { id, ...prof, active: true };
 
-    const current = readLocal<Professional[]>('adranna_professionals', []);
-    writeLocal('adranna_professionals', [newProf, ...current]);
+    const current = readLocal<Professional[]>('fergis_professionals', []);
+    writeLocal('fergis_professionals', [newProf, ...current]);
 
     const row = {
       id,
@@ -868,9 +868,9 @@ export const dbService = {
   },
 
   async updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | null> {
-    const current = readLocal<Professional[]>('adranna_professionals', []);
+    const current = readLocal<Professional[]>('fergis_professionals', []);
     const updated = current.map((p) => (p.id === id ? { ...p, ...updates } : p));
-    writeLocal('adranna_professionals', updated);
+    writeLocal('fergis_professionals', updated);
 
     const payload = {
       name: updates.name,
@@ -909,9 +909,9 @@ export const dbService = {
   },
 
   async deleteProfessional(id: string): Promise<boolean> {
-    const current = readLocal<Professional[]>('adranna_professionals', []);
+    const current = readLocal<Professional[]>('fergis_professionals', []);
     writeLocal(
-      'adranna_professionals',
+      'fergis_professionals',
       current.filter((p) => p.id !== id)
     );
 
@@ -942,7 +942,7 @@ export const dbService = {
   // ─── SERVICIOS & TRATAMIENTOS ───────────────────────────────────────────────
 
   async getServices(): Promise<ServicePackage[]> {
-    const cached = readLocal<ServicePackage[]>('adranna_services', []);
+    const cached = readLocal<ServicePackage[]>('fergis_services', []);
 
     if (isSupabaseConfigured() && isBrowserOnline()) {
       await this.syncPendingQueue();
@@ -962,7 +962,7 @@ export const dbService = {
             sessionsIncluded: s.sessions_included || 1,
             createdAt: s.created_at,
           }));
-          writeLocal('adranna_services', mapped);
+          writeLocal('fergis_services', mapped);
           return mapped;
         }
       } catch {
@@ -977,8 +977,8 @@ export const dbService = {
     const id = generateUUID();
     const newSrv: ServicePackage = { id, ...srv };
 
-    const current = readLocal<ServicePackage[]>('adranna_services', []);
-    writeLocal('adranna_services', [newSrv, ...current]);
+    const current = readLocal<ServicePackage[]>('fergis_services', []);
+    writeLocal('fergis_services', [newSrv, ...current]);
 
     const row = {
       id,
@@ -1027,9 +1027,9 @@ export const dbService = {
   },
 
   async updateService(id: string, updates: Partial<ServicePackage>): Promise<ServicePackage | null> {
-    const current = readLocal<ServicePackage[]>('adranna_services', []);
+    const current = readLocal<ServicePackage[]>('fergis_services', []);
     const updated = current.map((s) => (s.id === id ? { ...s, ...updates } : s));
-    writeLocal('adranna_services', updated);
+    writeLocal('fergis_services', updated);
 
     const payload = {
       name: updates.name,
@@ -1067,9 +1067,9 @@ export const dbService = {
   },
 
   async deleteService(id: string): Promise<boolean> {
-    const current = readLocal<ServicePackage[]>('adranna_services', []);
+    const current = readLocal<ServicePackage[]>('fergis_services', []);
     writeLocal(
-      'adranna_services',
+      'fergis_services',
       current.filter((s) => s.id !== id)
     );
 
@@ -1100,7 +1100,7 @@ export const dbService = {
   // ─── EXPEDIENTES PODOLÓGICOS ─────────────────────────────────────────────────
 
   async getPodologyRecord(clientId: string): Promise<PodologyRecord> {
-    const cached = readLocal<PodologyRecord | null>(`adranna_podology_${clientId}`, null);
+    const cached = readLocal<PodologyRecord | null>(`fergis_podology_${clientId}`, null);
     if (!isSupabaseConfigured()) return cached || INITIAL_SOFIA_PODOLOGY_RECORD;
 
     if (isBrowserOnline()) {
@@ -1125,7 +1125,7 @@ export const dbService = {
             photos: data.photos || [], evolutionHistory: data.evolution_history || [],
             informedConsent: data.informed_consent || {}, audit: data.audit || {},
           };
-          writeLocal(`adranna_podology_${clientId}`, mapped);
+          writeLocal(`fergis_podology_${clientId}`, mapped);
           return mapped;
         }
       } catch {
@@ -1137,7 +1137,7 @@ export const dbService = {
   },
 
   async savePodologyRecord(record: PodologyRecord): Promise<void> {
-    writeLocal(`adranna_podology_${record.clientId}`, record);
+    writeLocal(`fergis_podology_${record.clientId}`, record);
     if (!isSupabaseConfigured()) return;
 
     const row = {
@@ -1201,7 +1201,7 @@ export const dbService = {
   // ─── EXPEDIENTES DE MASAJE ───────────────────────────────────────────────────
 
   async getMassageRecord(clientId: string): Promise<MassageRecord | null> {
-    const cached = readLocal<MassageRecord | null>(`adranna_massage_${clientId}`, null);
+    const cached = readLocal<MassageRecord | null>(`fergis_massage_${clientId}`, null);
     if (!isSupabaseConfigured()) return cached || INITIAL_CAMILA_MASSAGE_RECORD;
 
     if (isBrowserOnline()) {
@@ -1220,7 +1220,7 @@ export const dbService = {
             sessionNotes: data.session_notes, durationMinutes: data.duration_minutes || 60,
             lastSessionDate: data.last_session_date,
           };
-          writeLocal(`adranna_massage_${clientId}`, mapped);
+          writeLocal(`fergis_massage_${clientId}`, mapped);
           return mapped;
         }
       } catch {
@@ -1232,7 +1232,7 @@ export const dbService = {
   },
 
   async saveMassageRecord(record: MassageRecord): Promise<void> {
-    writeLocal(`adranna_massage_${record.clientId}`, record);
+    writeLocal(`fergis_massage_${record.clientId}`, record);
     if (!isSupabaseConfigured()) return;
 
     const row = {
@@ -1287,7 +1287,7 @@ export const dbService = {
   // ─── INVENTARIO DE PRODUCTOS ─────────────────────────────────────────────────
 
   async getInventory(): Promise<InventoryProduct[]> {
-    const cached = readLocal<InventoryProduct[]>('adranna_inventory', []);
+    const cached = readLocal<InventoryProduct[]>('fergis_inventory', []);
 
     if (isSupabaseConfigured() && isBrowserOnline()) {
       await this.syncPendingQueue();
@@ -1306,7 +1306,7 @@ export const dbService = {
             category: p.category || 'General',
             createdAt: p.created_at,
           }));
-          writeLocal('adranna_inventory', mapped);
+          writeLocal('fergis_inventory', mapped);
           return mapped;
         }
       } catch {
@@ -1321,8 +1321,8 @@ export const dbService = {
     const id = generateUUID();
     const newProd: InventoryProduct = { id, ...prod, createdAt: new Date().toISOString() };
 
-    const current = readLocal<InventoryProduct[]>('adranna_inventory', []);
-    writeLocal('adranna_inventory', [newProd, ...current]);
+    const current = readLocal<InventoryProduct[]>('fergis_inventory', []);
+    writeLocal('fergis_inventory', [newProd, ...current]);
 
     const row = {
       id,
@@ -1370,9 +1370,9 @@ export const dbService = {
   },
 
   async updateInventoryProduct(id: string, updates: Partial<InventoryProduct>): Promise<InventoryProduct | null> {
-    const current = readLocal<InventoryProduct[]>('adranna_inventory', []);
+    const current = readLocal<InventoryProduct[]>('fergis_inventory', []);
     const updated = current.map((p) => (p.id === id ? { ...p, ...updates } : p));
-    writeLocal('adranna_inventory', updated);
+    writeLocal('fergis_inventory', updated);
 
     const payload: Record<string, unknown> = {};
     if (updates.name !== undefined) payload.name = updates.name;
@@ -1409,9 +1409,9 @@ export const dbService = {
   },
 
   async deleteInventoryProduct(id: string): Promise<boolean> {
-    const current = readLocal<InventoryProduct[]>('adranna_inventory', []);
+    const current = readLocal<InventoryProduct[]>('fergis_inventory', []);
     writeLocal(
-      'adranna_inventory',
+      'fergis_inventory',
       current.filter((p) => p.id !== id)
     );
 

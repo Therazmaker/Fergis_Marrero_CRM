@@ -1,11 +1,18 @@
 {
-  "name": "Adranna Spa CRM Clínico",
-  "short_name": "Adranna Spa",
-  "description": "CRM Clínico especializado en Podología y Terapias de Masaje con Ficha y Agenda",
+  "name": "Fergis Marrero — Astrología & Tarot CRM",
+  "short_name": "Fergis Marrero",
+  "description": "CRM de Astrología y Tarot para gestión de consultas, clientes, agenda y finanzas de Fergis Marrero",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF6EC",
-  "theme_color": "#6F3612",
+  "background_color": "#FAF5EE",
+  "theme_color": "#8F263D",
   "orientation": "portrait-primary",
-  "icons": [ { "src": "/brand/logo.png", "sizes": "978x831", "type": "image/png", "purpose": "any" } ]
+  "icons": [
+    {
+      "src": "/brand/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

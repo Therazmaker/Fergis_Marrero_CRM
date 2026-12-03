@@ -1,13 +1,12 @@
 import { Client, Appointment, PodologyRecord, MassageRecord, ServicePackage } from '@/types/database';
 
-// Datos de prueba eliminados — el CRM opera con datos reales de Supabase.
-// Solo se mantiene el catálogo de servicios como referencia de precios.
+// El CRM opera con datos reales de Supabase.
+// Catálogo base de referencia para Astrología & Tarot (editable desde /servicios).
 
 export const INITIAL_CLIENTS: Client[] = [];
 
 export const INITIAL_APPOINTMENTS: Appointment[] = [];
 
-// Cliente vacío para estados iniciales mientras se carga desde Supabase.
 export const EMPTY_CLIENT: Client = {
   id: '',
   name: '',
@@ -66,52 +65,34 @@ export const INITIAL_CAMILA_MASSAGE_RECORD: MassageRecord = {
 export const INITIAL_SERVICES: ServicePackage[] = [
   {
     id: 'srv-1',
-    name: 'Quiropodia Integral Clínica',
-    category: 'podologia',
-    durationMinutes: 45,
-    price: 750,
-    description: 'Corte anatómico, fresado de uñas, deslaminado de hiperqueratosis y desinfección en autoclave.',
+    name: 'Lectura de Carta Natal',
+    category: 'astrologia',
+    durationMinutes: 60,
+    price: 150,
+    description: 'Análisis completo de carta natal: sol, luna, ascendente, casas astrológicas y aspectos principales.',
   },
   {
     id: 'srv-2',
-    name: 'Onicocriptosis Láser + Reconstrucción',
-    category: 'podologia',
-    durationMinutes: 50,
-    price: 1100,
-    description: 'Espiculotomía aséptica, aplicación de láser antiinflamatorio y protección ungular.',
+    name: 'Revolución Solar',
+    category: 'astrologia',
+    durationMinutes: 60,
+    price: 150,
+    description: 'Lectura de energías, aprendizajes y tránsitos clave para tu nuevo año solar.',
   },
   {
     id: 'srv-3',
-    name: 'Masaje Descontracturante Tejido Profundo',
-    category: 'masaje',
-    durationMinutes: 60,
-    price: 950,
-    description: 'Terapia miofascial en cuello, hombros y espalda con aceites esenciales tibios.',
+    name: 'Lectura de Tarot Evolutivo',
+    category: 'tarot',
+    durationMinutes: 45,
+    price: 100,
+    description: 'Sesión de tarot terapéutico y evolutivo para claridad emocional, decisiones y guía práctica.',
   },
   {
     id: 'srv-4',
-    name: 'Drenaje Linfático Manual + Presoterapia',
-    category: 'masaje',
-    durationMinutes: 50,
-    price: 900,
-    description: 'Activación del sistema linfático circulatorio para reducción de edemas.',
-  },
-  {
-    id: 'pkg-1',
-    name: 'Bono Anual Salud del Pie (6 Sesiones)',
-    category: 'paquete',
-    durationMinutes: 45,
-    price: 3750,
-    description: 'Plan de cuidado preventivo podológico cada 8 semanas con ficha evolutiva digital.',
-    sessionsIncluded: 6,
-  },
-  {
-    id: 'pkg-2',
-    name: 'Paquete Restaurador Spa (3 Sesiones)',
-    category: 'paquete',
-    durationMinutes: 60,
-    price: 2400,
-    description: '3 sesiones de masoterapia combinada (Relajante + Descontracturante + Aromaterapia).',
-    sessionsIncluded: 3,
+    name: 'Sinastría de Pareja',
+    category: 'astrologia',
+    durationMinutes: 75,
+    price: 200,
+    description: 'Comparación de cartas natales para comprender dinámicas, afinidades y aprendizajes del vínculo.',
   },
 ];

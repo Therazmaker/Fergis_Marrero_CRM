@@ -4,20 +4,20 @@ import { AuthProvider } from '@/context/AuthContext';
 import AuthGate from '@/components/AuthGate';
 
 export const metadata: Metadata = {
-  title: 'Adranna Spa CRM Clínico',
-  description: 'CRM Clínico especializado en Podología y Terapias de Masaje con Ficha y Agenda',
+  title: 'Fergis Marrero — Astrología & Tarot CRM',
+  description: 'CRM de Astrología y Tarot para gestión de consultas, clientes, agenda y finanzas de Fergis Marrero',
   manifest: '/manifest.json',
   other: { 'mobile-web-app-capable': 'yes' },
-  icons: { icon: '/brand/logo.png', apple: '/brand/logo.png' },
+  icons: { icon: '/brand/logo.svg', apple: '/brand/logo.svg' },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Adranna Spa',
+    title: 'Fergis Marrero',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#6F3612',
+  themeColor: '#8F263D',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -54,8 +54,8 @@ export default function RootLayout({
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
                   navigator.serviceWorker.register('/sw.js').then(
-                    function(registration) {
-                      console.log('Adranna PWA ServiceWorker registrado con éxito');
+                    function() {
+                      console.log('Fergis Marrero PWA ServiceWorker registrado con éxito');
                     },
                     function(err) {
                       console.log('Error al registrar ServiceWorker:', err);

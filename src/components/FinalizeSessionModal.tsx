@@ -658,259 +658,57 @@ export default function FinalizeSessionModal({
           )}
         </div>
 
-        {/* Pregunta de Venta de Productos */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-on-surface flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px] text-secondary">shopping_bag</span>
-              ¿El cliente va a comprar algún producto?
-            </span>
+        {/* Confirmar Finalización */}
+        <div className="space-y-2.5 pt-1">
+          <div className="p-3 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-1 text-xs">
+            <div className="flex justify-between text-on-surface-variant">
+              <span>Servicio ({appointment.serviceName}):</span>
+              <span className="font-semibold">S/ {baseServicePrice.toFixed(2)}</span>
+            </div>
+            {tipAmount > 0 && (
+              <div className="flex justify-between text-amber-900 font-bold">
+                <span>Propina:</span>
+                <span>+ S/ {tipAmount.toFixed(2)}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-sm font-bold text-primary pt-1 border-t border-surface-container-high/60">
+              <span>Total Sesión:</span>
+              <span className="font-serif text-base">S/ {grandTotal.toFixed(2)}</span>
+            </div>
+            {depositPaid > 0 && (
+              <>
+                <div className="flex justify-between text-xs text-emerald-800 font-bold">
+                  <span>Adelanto previo deducido ({depositOption.label}):</span>
+                  <span>- S/ {depositPaid.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm font-extrabold text-emerald-950 pt-1 border-t border-emerald-200">
+                  <span>Saldo Restante a Cobrar Hoy:</span>
+                  <span className="font-serif text-base text-emerald-700">S/ {amountDue.toFixed(2)}</span>
+                </div>
+              </>
+            )}
           </div>
 
-          {!wantsProducts ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={isSaving || !splitIsValid}
-                title={!splitIsValid ? 'El pago mixto no cuadra con el saldo restante' : undefined}
-                onClick={() => handleConfirmFinalize(false)}
-                className="py-3.5 px-4 rounded-2xl bg-emerald-700 text-white text-xs font-bold shadow-md hover:bg-emerald-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                <span>
-                  {depositPaid > 0
-                    ? amountDue > 0
-                      ? `No, finalizar solo sesión (Cobrar Saldo S/ ${amountDue.toFixed(2)})`
-                      : 'No, finalizar solo sesión (Cubierto por adelanto)'
-                    : tipAmount > 0
-                    ? `No, finalizar solo sesión (Cobrar S/ ${amountDue.toFixed(2)})`
-                    : `No, finalizar solo sesión (S/ ${baseServicePrice.toFixed(2)})`}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setWantsProducts(true)}
-                className="py-3.5 px-4 rounded-2xl bg-secondary text-white text-xs font-bold shadow-sm hover:bg-secondary/90 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-              >
-                <span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                <span>Sí, seleccionar productos</span>
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3 border border-secondary/30 bg-secondary-container/10 rounded-2xl p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-primary">
-                  Selecciona los productos vendidos
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowQuickCreate((v) => !v)}
-                    className="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">add_circle</span>
-                    <span>{showQuickCreate ? 'Cerrar' : '+ Crear Producto'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWantsProducts(false);
-                      setCart({});
-                    }}
-                    className="text-[11px] text-outline hover:text-error font-semibold"
-                  >
-                    Sin productos
-                  </button>
-                </div>
-              </div>
-
-              {/* Crear producto rápido si no existe aún */}
-              {showQuickCreate && (
-                <form
-                  onSubmit={handleQuickCreateProduct}
-                  className="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high space-y-2"
-                >
-                  <span className="text-[10px] uppercase tracking-wider font-bold text-secondary block">
-                    Agregar nuevo producto al inventario
-                  </span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nombre..."
-                      value={newProdName}
-                      onChange={(e) => setNewProdName(e.target.value)}
-                      className="col-span-2 bg-surface-container-low border border-surface-container-high rounded-lg px-2.5 py-1.5 text-xs font-semibold text-on-surface"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Ej. 30 ml"
-                      value={newProdPres}
-                      onChange={(e) => setNewProdPres(e.target.value)}
-                      className="bg-surface-container-low border border-surface-container-high rounded-lg px-2 py-1.5 text-xs font-semibold text-on-surface"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 flex-1">
-                      <span className="text-xs font-bold text-on-surface-variant">Precio S/</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        placeholder="0"
-                        value={newProdPrice}
-                        onChange={(e) => setNewProdPrice(e.target.value)}
-                        className="w-24 bg-surface-container-low border border-surface-container-high rounded-lg px-2 py-1 text-xs font-bold text-primary"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold"
-                    >
-                      Guardar y Agregar
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Buscador de productos */}
-              {inventory.length > 3 && (
-                <input
-                  type="text"
-                  placeholder="Buscar producto en inventario..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              )}
-
-              {/* Lista de productos del inventario */}
-              {filteredInventory.length === 0 ? (
-                <div className="py-4 text-center text-xs text-on-surface-variant">
-                  No hay productos registrados en el inventario todavía. Usa <strong>+ Crear Producto</strong> arriba para registrar el primero.
-                </div>
-              ) : (
-                <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
-                  {filteredInventory.map((prod) => {
-                    const qty = cart[prod.id] || 0;
-                    return (
-                      <div
-                        key={prod.id}
-                        className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${
-                          qty > 0
-                            ? 'bg-surface-container-lowest border-primary shadow-2xs'
-                            : 'bg-surface-container-lowest/70 border-surface-container-high'
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-on-surface truncate">
-                            {prod.name}{' '}
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-secondary-container/50 text-secondary ml-1">
-                              {prod.presentation}
-                            </span>
-                          </p>
-                          <p className="text-[11px] font-bold text-primary">
-                            S/ {prod.price.toFixed(2)}
-                            {prod.stock !== undefined && (
-                              <span className="text-[10px] text-outline font-normal ml-2">
-                                (Stock: {prod.stock})
-                              </span>
-                            )}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
-                          {qty > 0 ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(prod.id, -1)}
-                                className="w-7 h-7 rounded-lg bg-surface-container-high text-on-surface font-bold text-sm flex items-center justify-center hover:bg-surface-variant"
-                              >
-                                -
-                              </button>
-                              <span className="w-6 text-center text-xs font-bold text-primary">
-                                {qty}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(prod.id, 1)}
-                                className="w-7 h-7 rounded-lg bg-primary text-white font-bold text-sm flex items-center justify-center hover:bg-primary-container"
-                              >
-                                +
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => updateQty(prod.id, 1)}
-                              className="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors"
-                            >
-                              + Agregar
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Desglose de Totales */}
-              <div className="pt-2 border-t border-surface-container-high space-y-1 text-xs">
-                <div className="flex justify-between text-on-surface-variant">
-                  <span>Servicio ({appointment.serviceName}):</span>
-                  <span className="font-semibold">S/ {baseServicePrice.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-secondary font-semibold">
-                  <span>Productos ({soldProducts.reduce((s, i) => s + i.quantity, 0)} unid.):</span>
-                  <span>+ S/ {productsTotal.toFixed(2)}</span>
-                </div>
-                {tipAmount > 0 && (
-                  <div className="flex justify-between text-amber-900 font-bold">
-                    <span>🎁 Propina ({appointment.professionalName || 'Especialista'}):</span>
-                    <span>+ S/ {tipAmount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-sm font-bold text-primary pt-1 border-t border-surface-container-high/60">
-                  <span>Total Visita:</span>
-                  <span className="font-serif text-base">S/ {grandTotal.toFixed(2)}</span>
-                </div>
-                {depositPaid > 0 && (
-                  <>
-                    <div className="flex justify-between text-xs text-emerald-800 font-bold">
-                      <span>Adelanto previo deducido ({depositOption.label}):</span>
-                      <span>- S/ {depositPaid.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm font-extrabold text-emerald-950 pt-1 border-t border-emerald-200">
-                      <span>Saldo Restante a Cobrar Hoy:</span>
-                      <span className="font-serif text-base text-emerald-700">S/ {amountDue.toFixed(2)}</span>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <button
-                type="button"
-                disabled={isSaving || !splitIsValid}
-                title={!splitIsValid ? 'El pago mixto no cuadra con el saldo restante' : undefined}
-                onClick={() => handleConfirmFinalize(true)}
-                className="w-full py-3.5 rounded-xl bg-emerald-700 text-white text-xs font-bold shadow-md hover:bg-emerald-800 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                <span className="material-symbols-outlined text-[18px]">task_alt</span>
-                <span>
-                  {isSaving
-                    ? 'Guardando...'
-                    : depositPaid > 0
-                    ? amountDue > 0
-                      ? `Confirmar y Cobrar Saldo (S/ ${amountDue.toFixed(2)})`
-                      : 'Confirmar y Finalizar (Cubierto por adelanto)'
-                    : `Confirmar y Finalizar Sesión (S/ ${grandTotal.toFixed(2)})`}
-                </span>
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            disabled={isSaving || !splitIsValid}
+            title={!splitIsValid ? 'El pago mixto no cuadra con el saldo restante' : undefined}
+            onClick={() => handleConfirmFinalize(false)}
+            className="w-full py-3.5 px-4 rounded-2xl bg-primary text-white text-xs font-bold shadow-md hover:bg-primary-container active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined text-[18px]">check_circle</span>
+            <span>
+              {isSaving
+                ? 'Guardando...'
+                : depositPaid > 0
+                ? amountDue > 0
+                  ? `Finalizar Sesión y Cobrar Saldo (S/ ${amountDue.toFixed(2)})`
+                  : 'Finalizar Sesión (Cubierto por adelanto)'
+                : tipAmount > 0
+                ? `Finalizar Sesión y Cobrar (S/ ${amountDue.toFixed(2)})`
+                : `Finalizar Sesión (S/ ${baseServicePrice.toFixed(2)})`}
+            </span>
+          </button>
         </div>
       </div>
     </div>

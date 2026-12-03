@@ -22,8 +22,8 @@ import {
 } from '@/lib/maintenance';
 
 const DISCIPLINE_LABEL: Record<Discipline, { label: string; icon: string; chip: string }> = {
-  masaje: { label: 'Masaje', icon: 'self_improvement', chip: 'bg-amber-50 text-amber-900 border-amber-200' },
-  podologia: { label: 'Podología', icon: 'footprint', chip: 'bg-sky-50 text-sky-900 border-sky-200' },
+  masaje: { label: 'Tarot', icon: 'style', chip: 'bg-amber-50 text-amber-900 border-amber-200' },
+  podologia: { label: 'Astrología', icon: 'auto_awesome', chip: 'bg-sky-50 text-sky-900 border-sky-200' },
 };
 
 const TABS: { id: MaintenanceStatus; label: string; icon: string }[] = [

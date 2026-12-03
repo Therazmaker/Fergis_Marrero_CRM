@@ -126,7 +126,7 @@ export default function ReportesPage() {
               <a
                 href={`https://wa.me/?text=Hola%20${encodeURIComponent(
                   client.name
-                )},%20te%20saludamos%20desde%20Adranna%20Spa.%20Han%20pasado%206%20semanas%20desde%20tu%20última%20sesión%20y%20toca%20tu%20revisión%20de%20mantenimiento%20para%20cuidar%20tu%20salud.%20¿Te%20gustaría%20agendar%20esta%20semana?`}
+                )},%20te%20saludamos%20desde%20Fergis%20Marrero.%20Han%20pasado%206%20semanas%20desde%20tu%20última%20sesión%20y%20toca%20tu%20revisión%20de%20mantenimiento%20para%20cuidar%20tu%20salud.%20¿Te%20gustaría%20agendar%20esta%20semana?`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-3.5 py-2 rounded-xl bg-tertiary text-white text-xs font-bold hover:bg-tertiary-container transition-all flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap"

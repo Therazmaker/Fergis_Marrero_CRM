@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return () => subscription.unsubscribe();
     } else {
       // Modo local sin Supabase: sesión simulada con rol admin
-      const savedUser = typeof window !== 'undefined' ? localStorage.getItem('adranna_auth_user') : null;
+      const savedUser = typeof window !== 'undefined' ? localStorage.getItem('fergis_auth_user') : null;
       if (savedUser) {
         try {
           setUser(JSON.parse(savedUser));
@@ -83,10 +83,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         id: 'usr-admin',
         email,
         app_metadata: { role: 'admin' },
-        user_metadata: { full_name: 'Administrador' },
+        user_metadata: { full_name: 'Fergis Marrero' },
       } as unknown as User;
       setUser(mockUser);
-      localStorage.setItem('adranna_auth_user', JSON.stringify(mockUser));
+      localStorage.setItem('fergis_auth_user', JSON.stringify(mockUser));
       return { error: null };
     }
 
@@ -109,8 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setSession(null);
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('adranna_auth_user');
-      localStorage.removeItem('adranna_user_role');
+      localStorage.removeItem('fergis_auth_user');
+      localStorage.removeItem('fergis_user_role');
     }
   };
 

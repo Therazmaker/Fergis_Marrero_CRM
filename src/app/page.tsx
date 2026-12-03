@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { dbService } from '@/lib/dbService';
-import { Appointment, Client, Professional, ServicePackage } from '@/types/database';
+import { Appointment, Client, ServicePackage } from '@/types/database';
 import AppointmentBottomSheet from '@/components/AppointmentBottomSheet';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import FinalizeSessionModal from '@/components/FinalizeSessionModal';
@@ -14,18 +14,17 @@ import { computeFollowUps, computeMaintenance, loadMaintenanceSettings } from '@
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Equipo Adranna';
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Fergis Marrero';
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
-  const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [services, setServices] = useState<ServicePackage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [finalizingAppointment, setFinalizingAppointment] = useState<Appointment | null>(null);
-  const [filterDiscipline, setFilterDiscipline] = useState<'all' | 'podologia' | 'masaje'>('all');
+  const [filterDiscipline, setFilterDiscipline] = useState<'all' | 'astrologia' | 'tarot'>('all');
   const [dateScope, setDateScope] = useState<'hoy' | 'proximas' | 'todas'>('hoy');
   const [statusTab, setStatusTab] = useState<'activas' | 'finalizadas'>('activas');
   const [isNewAppointmentOpen, setIsNewAppointmentOpen] = useState(false);
@@ -36,13 +35,11 @@ export default function DashboardPage() {
     Promise.all([
       dbService.getAppointments(),
       dbService.getClients(),
-      dbService.getProfessionals(),
       dbService.getServices(),
-    ]).then(([apts, cls, profs, srvs]) => {
+    ]).then(([apts, cls, srvs]) => {
       if (mounted) {
         setAppointments(apts);
         setClients(cls);
-        setProfessionals(profs);
         setServices(srvs);
         setIsLoading(false);
       }
@@ -52,10 +49,10 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const getDiscipline = (apt: Appointment): 'podologia' | 'masaje' => {
-    if (apt.discipline === 'masaje') return 'masaje';
-    if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(apt.serviceName || '')) return 'masaje';
-    return 'podologia';
+  const getDiscipline = (apt: Appointment): 'astrologia' | 'tarot' => {
+    if (apt.discipline === 'tarot' || apt.discipline === 'masaje') return 'tarot';
+    if (/tarot|or[aá]culo|cartas|lectura/i.test(apt.serviceName || '')) return 'tarot';
+    return 'astrologia';
   };
 
   const getTodayDateStr = () => {
@@ -106,8 +103,8 @@ export default function DashboardPage() {
     statusTab === 'activas' ? activeAppointments : completedAppointments;
 
   const todayRevenue = todayApts.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
-  const podoCount = todayApts.filter((a) => getDiscipline(a) === 'podologia').length;
-  const masajeCount = todayApts.filter((a) => getDiscipline(a) === 'masaje').length;
+  const astroCount = todayApts.filter((a) => getDiscipline(a) === 'astrologia').length;
+  const tarotCount = todayApts.filter((a) => getDiscipline(a) === 'tarot').length;
 
   const handleAddAppointment = (newApt: Appointment) => {
     setAppointments((prev) => [newApt, ...prev]);
@@ -173,8 +170,8 @@ export default function DashboardPage() {
   const followUpsPending = isLoading
     ? []
     : computeFollowUps(clients, appointments, avisoSettings).filter((f) => !f.sent);
-  const dueMasaje = maintenanceDue.filter((i) => i.discipline === 'masaje').length;
-  const duePodologia = maintenanceDue.length - dueMasaje;
+  const dueTarot = maintenanceDue.filter((i) => i.discipline === 'masaje').length;
+  const dueAstro = maintenanceDue.length - dueTarot;
 
   return (
     <div className="flex flex-col w-full gap-space-md pb-8">
@@ -182,11 +179,11 @@ export default function DashboardPage() {
       <section className="flex flex-col gap-1.5 px-0.5 pt-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant shadow-xs border border-surface-container-highest">
-            <span className="material-symbols-outlined text-[16px] text-secondary">
-              spa
+            <span className="material-symbols-outlined text-[16px] text-primary">
+              auto_awesome
             </span>
             <span className="text-xs font-semibold tracking-wide">
-              Adranna Spa & Clínica
+              Fergis Marrero · Astrología &amp; Tarot
             </span>
           </div>
           <div className="flex items-center gap-1 text-on-surface-variant text-xs font-medium">
@@ -207,7 +204,7 @@ export default function DashboardPage() {
           <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5">
             {isLoading
               ? 'Conectando con Supabase...'
-              : `${appointments.length} citas en total · ${clients.length} pacientes registrados · ${professionals.length} especialistas en el equipo`}
+              : `${appointments.length} consultas en total · ${clients.length} clientes registrados · ${services.length} servicios`}
           </p>
         </div>
       </section>
@@ -241,10 +238,10 @@ export default function DashboardPage() {
           <span className="material-symbols-outlined text-[26px] text-rose-700">notifications_active</span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-rose-900">
-              {maintenanceDue.length} cliente{maintenanceDue.length !== 1 ? 's' : ''} les toca su mantenimiento
+              {maintenanceDue.length} cliente{maintenanceDue.length !== 1 ? 's' : ''} les toca seguimiento
             </p>
             <p className="text-xs text-rose-800/80">
-              {dueMasaje} de masaje · {duePodologia} de podología — toca para enviarles WhatsApp
+              {dueAstro} de astrología · {dueTarot} de tarot — toca para enviarles WhatsApp
             </p>
           </div>
           <span className="material-symbols-outlined text-rose-700">chevron_right</span>
@@ -259,7 +256,7 @@ export default function DashboardPage() {
           type="button"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
-          <span>+ Nueva Cita</span>
+          <span>+ Nueva Consulta</span>
         </button>
 
         <Link
@@ -267,23 +264,23 @@ export default function DashboardPage() {
           className="flex items-center justify-center gap-2 h-12 px-3 rounded-xl bg-surface-container-lowest text-secondary shadow-sm active:scale-[0.98] transition-transform hover:bg-surface-container-low font-bold text-xs border border-secondary/20"
         >
           <span className="material-symbols-outlined text-[18px]">group</span>
-          <span>Pacientes</span>
+          <span>Clientes</span>
         </Link>
 
         <Link
           href="/servicios"
           className="flex items-center justify-center gap-2 h-12 px-3 rounded-xl bg-surface-container-lowest text-primary shadow-sm active:scale-[0.98] transition-transform hover:bg-surface-container-low font-bold text-xs border border-primary/20"
         >
-          <span className="material-symbols-outlined text-[18px]">medical_services</span>
-          <span>Tratamientos</span>
+          <span className="material-symbols-outlined text-[18px]">stars</span>
+          <span>Servicios ({services.length})</span>
         </Link>
 
         <Link
-          href="/equipo"
+          href="/agenda"
           className="flex items-center justify-center gap-2 h-12 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-bold text-xs shadow-sm active:scale-[0.98] transition-transform hover:bg-surface-container-low border border-surface-container-high"
         >
-          <span className="material-symbols-outlined text-[18px]">badge</span>
-          <span>Equipo ({professionals.length})</span>
+          <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+          <span>Agenda</span>
         </Link>
       </section>
 
@@ -292,8 +289,8 @@ export default function DashboardPage() {
         {/* Citas Hoy */}
         <div className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-surface-container-high/60 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-on-surface-variant font-medium">Citas de Hoy</span>
-            <div className="w-7 h-7 rounded-full bg-primary-container/10 flex items-center justify-center text-primary-container">
+            <span className="text-xs text-on-surface-variant font-medium">Consultas Hoy</span>
+            <div className="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
               <span className="material-symbols-outlined text-[16px]">event_available</span>
             </div>
           </div>
@@ -302,11 +299,11 @@ export default function DashboardPage() {
             <span className="text-xs text-on-surface-variant ml-1 font-medium">sesiones</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] font-bold">
-            <span className="px-1.5 py-0.5 rounded bg-primary-container/10 text-primary-container">
-              {podoCount} Podo
+            <span className="px-1.5 py-0.5 rounded bg-primary-fixed text-primary">
+              {astroCount} Astro
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-secondary-container/50 text-secondary">
-              {masajeCount} Masaje
+            <span className="px-1.5 py-0.5 rounded bg-secondary-fixed text-secondary">
+              {tarotCount} Tarot
             </span>
           </div>
         </div>
@@ -315,7 +312,7 @@ export default function DashboardPage() {
         <div className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-surface-container-high/60 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs text-on-surface-variant font-medium">Ingresos Hoy</span>
-            <div className="w-7 h-7 rounded-full bg-tertiary-container/15 flex items-center justify-center text-tertiary">
+            <div className="w-7 h-7 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary">
               <span className="material-symbols-outlined text-[16px]">payments</span>
             </div>
           </div>
@@ -328,11 +325,11 @@ export default function DashboardPage() {
           </span>
         </div>
 
-        {/* Total Pacientes */}
+        {/* Total Clientes */}
         <div className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-surface-container-high/60 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-on-surface-variant font-medium">Pacientes</span>
-            <div className="w-7 h-7 rounded-full bg-secondary-container/40 flex items-center justify-center text-secondary">
+            <span className="text-xs text-on-surface-variant font-medium">Clientes</span>
+            <div className="w-7 h-7 rounded-full bg-secondary-container/70 flex items-center justify-center text-secondary">
               <span className="material-symbols-outlined text-[16px]">group</span>
             </div>
           </div>
@@ -345,20 +342,20 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Especialistas Activos */}
+        {/* Servicios Activos */}
         <div className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-xs border border-surface-container-high/60 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-on-surface-variant font-medium">Equipo Clínico</span>
-            <div className="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[16px]">badge</span>
+            <span className="text-xs text-on-surface-variant font-medium">Catálogo</span>
+            <div className="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+              <span className="material-symbols-outlined text-[16px]">stars</span>
             </div>
           </div>
           <div className="my-2">
-            <span className="font-serif text-2xl font-bold text-primary">{professionals.length}</span>
-            <span className="text-xs text-on-surface-variant ml-1 font-medium">profesionales</span>
+            <span className="font-serif text-2xl font-bold text-primary">{services.length}</span>
+            <span className="text-xs text-on-surface-variant ml-1 font-medium">servicios</span>
           </div>
-          <Link href="/equipo" className="text-xs text-primary font-bold hover:underline">
-            Gestionar equipo →
+          <Link href="/servicios" className="text-xs text-primary font-bold hover:underline">
+            Gestionar servicios →
           </Link>
         </div>
       </section>
@@ -367,10 +364,10 @@ export default function DashboardPage() {
       <section className="flex flex-col gap-3 pt-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
-            <h2 className="font-serif text-xl text-primary font-bold">Citas & Agenda</h2>
+            <h2 className="font-serif text-xl text-primary font-bold">Consultas &amp; Agenda</h2>
             <span className="text-xs text-on-surface-variant">
               {isLoading
-                ? 'Cargando citas...'
+                ? 'Cargando consultas...'
                 : `${activeAppointments.length} por atender · ${completedAppointments.length} finalizadas (${
                     dateScope === 'hoy'
                       ? 'Hoy'
@@ -394,24 +391,24 @@ export default function DashboardPage() {
               Todas
             </button>
             <button
-              onClick={() => setFilterDiscipline('podologia')}
+              onClick={() => setFilterDiscipline('astrologia')}
               className={`px-3 py-1 rounded-lg transition-all ${
-                filterDiscipline === 'podologia'
+                filterDiscipline === 'astrologia'
                   ? 'bg-surface-container-lowest text-primary font-bold shadow-xs'
                   : 'text-on-surface-variant hover:text-primary'
               }`}
             >
-              Podología
+              Astrología
             </button>
             <button
-              onClick={() => setFilterDiscipline('masaje')}
+              onClick={() => setFilterDiscipline('tarot')}
               className={`px-3 py-1 rounded-lg transition-all ${
-                filterDiscipline === 'masaje'
+                filterDiscipline === 'tarot'
                   ? 'bg-surface-container-lowest text-secondary font-bold shadow-xs'
                   : 'text-on-surface-variant hover:text-primary'
               }`}
             >
-              Masajes
+              Tarot
             </button>
           </div>
         </div>
@@ -550,7 +547,7 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-3">
             {filteredAppointments.map((apt) => {
               const aptDiscipline = getDiscipline(apt);
-              const isPodo = aptDiscipline === 'podologia';
+              const isAstro = aptDiscipline === 'astrologia';
               const isCompleted = apt.status === 'completado';
               const isToday = (apt.date || todayStr) === todayStr;
               return (
@@ -563,8 +560,8 @@ export default function DashboardPage() {
                     className={`w-2 flex-shrink-0 ${
                       isCompleted
                         ? 'bg-emerald-600'
-                        : isPodo
-                        ? 'bg-primary-container'
+                        : isAstro
+                        ? 'bg-primary'
                         : 'bg-secondary'
                     }`}
                   />
@@ -574,12 +571,12 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
                             className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                              isPodo
-                                ? 'bg-primary-container/10 text-primary-container'
-                                : 'bg-secondary-container/40 text-secondary'
+                              isAstro
+                                ? 'bg-primary-fixed text-primary'
+                                : 'bg-secondary-fixed text-secondary'
                             }`}
                           >
-                            {isPodo ? 'Podología' : 'Masajes / Spa'}
+                            {isAstro ? 'Astrología' : 'Tarot'}
                           </span>
 
                           <span className="text-xs text-outline font-medium">
@@ -632,7 +629,7 @@ export default function DashboardPage() {
                       <div className="text-right flex-shrink-0">
                         <span
                           className={`font-serif text-base font-bold block whitespace-nowrap ${
-                            isPodo ? 'text-primary' : 'text-secondary'
+                            isAstro ? 'text-primary' : 'text-secondary'
                           }`}
                         >
                           {formatTime12(apt.time)}

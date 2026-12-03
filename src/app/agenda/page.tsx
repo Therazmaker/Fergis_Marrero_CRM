@@ -138,15 +138,15 @@ export default function AgendaPage() {
   } | null>(null);
 
   useEffect(() => {
-    const savedView = localStorage.getItem('adranna_agenda_view') as ViewMode | null;
+    const savedView = localStorage.getItem('fergis_agenda_view') as ViewMode | null;
     if (savedView === 'calendar' || savedView === 'list') {
       setViewMode(savedView);
     }
-    const savedRange = localStorage.getItem('adranna_agenda_range') as CalendarRange | null;
+    const savedRange = localStorage.getItem('fergis_agenda_range') as CalendarRange | null;
     if (savedRange && ['dia', 'semana', 'quincena', 'mensual'].includes(savedRange)) {
       setCalendarRange(savedRange);
     }
-    const savedCompact = localStorage.getItem('adranna_agenda_compact');
+    const savedCompact = localStorage.getItem('fergis_agenda_compact');
     if (savedCompact === '0') setCompactHours(false);
 
     dbService.getAppointments().then(setAppointments);
@@ -156,12 +156,12 @@ export default function AgendaPage() {
 
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
-    localStorage.setItem('adranna_agenda_view', mode);
+    localStorage.setItem('fergis_agenda_view', mode);
   };
 
   const handleRangeChange = (range: CalendarRange) => {
     setCalendarRange(range);
-    localStorage.setItem('adranna_agenda_range', range);
+    localStorage.setItem('fergis_agenda_range', range);
   };
 
   const byProfessional = useMemo(() => {
@@ -663,7 +663,7 @@ export default function AgendaPage() {
   const toggleCompactHours = () => {
     setCompactHours((prev) => {
       const next = !prev;
-      localStorage.setItem('adranna_agenda_compact', next ? '1' : '0');
+      localStorage.setItem('fergis_agenda_compact', next ? '1' : '0');
       return next;
     });
   };

@@ -1,8 +1,8 @@
 {
-  "name": "adranna-spa-crm",
+  "name": "fergis-marrero-crm",
   "version": "1.0.0",
   "private": true,
-  "description": "CRM Clínico y de Bienestar especializado en Podología y Terapias de Masaje - PWA instalable con Next.js, Tailwind y Supabase",
+  "description": "CRM de Astrología y Tarot para Fergis Marrero - PWA instalable con Next.js, Tailwind y Supabase",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

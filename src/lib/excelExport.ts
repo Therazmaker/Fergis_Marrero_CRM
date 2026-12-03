@@ -192,8 +192,8 @@ export function exportCashReconciliationExcel(input: CashReconciliationReportInp
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:html="http://www.w3.org/TR/REC-html40">
  <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
-  <Title>Cuadre de Caja - Adranna Podología &amp; Spa</Title>
-  <Author>${escapeXml(cashierName || 'Administración Adranna')}</Author>
+  <Title>Cuadre de Caja - Fergis Marrero Astrología &amp; Tarot</Title>
+  <Author>${escapeXml(cashierName || 'Fergis Marrero')}</Author>
   <Created>${new Date().toISOString()}</Created>
  </DocumentProperties>
  <Styles>
@@ -351,7 +351,7 @@ export function exportCashReconciliationExcel(input: CashReconciliationReportInp
    <Column ss:Width="135"/>
 
    <Row ss:Height="28">
-    ${cellString('ADRANNA PODOLOGÍA & SPA — REPORTE DE CUADRE Y ARQUEO DE CAJA', 'sTitle', 5)}
+    ${cellString('FERGIS MARRERO — ASTROLOGÍA & TAROT — REPORTE DE CUADRE Y ARQUEO DE CAJA', 'sTitle', 5)}
    </Row>
    <Row ss:Height="20">
     ${cellString(`Período: ${periodLabel} (${dateRangeLabel})   |   Emitido: ${emittedAt}`, 'sSubtitle', 5)}
@@ -674,7 +674,7 @@ export function exportCashReconciliationExcel(input: CashReconciliationReportInp
            .join('\n   ')
    }
    <Row ss:Height="23">
-    ${cellString('TOTAL EQUIPO ADRANNA', 'sTotalLabel', 1)}
+    ${cellString('TOTAL FERGIS MARRERO', 'sTotalLabel', 1)}
     ${cellNumber(sortedApts.length, 'sTotalInt')}
     ${cellNumber(new Set(sortedApts.map((a) => a.clientName.trim().toLowerCase())).size, 'sTotalInt')}
     ${cellNumber(podoServiceIncome + spaServiceIncome, 'sTotalCurrency')}
@@ -695,7 +695,7 @@ export function exportCashReconciliationExcel(input: CashReconciliationReportInp
   const safeDate = getLocalDateStr();
   const safePeriod = periodLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
   a.href = url;
-  a.download = `Cuadre_Caja_Adranna_${safePeriod}_${safeDate}.xls`;
+  a.download = `Cuadre_Caja_Fergis_Marrero_${safePeriod}_${safeDate}.xls`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

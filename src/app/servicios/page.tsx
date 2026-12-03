@@ -6,10 +6,10 @@ import { ServicePackage } from '@/types/database';
 
 const CATEGORIES = [
   { label: 'Todos', value: 'all' },
-  { label: 'Podología', value: 'podologia' },
-  { label: 'Masajes / Spa', value: 'masaje' },
-  { label: 'Manicura & Pedicura', value: 'manicura' },
-  { label: 'Paquetes & Bonos', value: 'paquete' },
+  { label: 'Astrología', value: 'astrologia' },
+  { label: 'Tarot', value: 'tarot' },
+  { label: 'Otros Servicios', value: 'otros' },
+  { label: 'Paquetes', value: 'paquete' },
 ];
 
 export default function ServiciosPage() {
@@ -23,9 +23,9 @@ export default function ServiciosPage() {
 
   // Form State
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<ServicePackage['category']>('podologia');
-  const [duration, setDuration] = useState(45);
-  const [price, setPrice] = useState(750);
+  const [category, setCategory] = useState<ServicePackage['category']>('astrologia');
+  const [duration, setDuration] = useState(60);
+  const [price, setPrice] = useState(150);
   const [description, setDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -48,9 +48,9 @@ export default function ServiciosPage() {
   const openNewModal = () => {
     setEditingService(null);
     setName('');
-    setCategory('podologia');
-    setDuration(45);
-    setPrice(750);
+    setCategory('astrologia');
+    setDuration(60);
+    setPrice(150);
     setDescription('');
     setIsModalOpen(true);
   };
@@ -107,10 +107,10 @@ export default function ServiciosPage() {
       <div className="flex items-center justify-between pt-2">
         <div>
           <h1 className="font-serif text-2xl font-bold text-primary tracking-tight">
-            Tratamientos & Servicios
+            Servicios &amp; Sesiones
           </h1>
           <p className="text-xs text-on-surface-variant mt-0.5">
-            {services.length} tratamientos y paquetes registrados en el tarifario
+            {services.length} servicios registrados en el tarifario de Fergis Marrero
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function ServiciosPage() {
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white shadow-sm hover:bg-primary-container active:scale-95 transition-all text-xs font-bold"
         >
           <span className="material-symbols-outlined text-[18px]">add</span>
-          <span>+ Nuevo Tratamiento</span>
+          <span>+ Nuevo Servicio</span>
         </button>
       </div>
 
@@ -149,12 +149,12 @@ export default function ServiciosPage() {
       ) : filtered.length === 0 ? (
         <div className="py-16 flex flex-col items-center gap-3 bg-surface-container-lowest rounded-3xl p-8 border border-dashed border-surface-container-high text-center">
           <div className="w-16 h-16 rounded-full bg-primary-container/10 flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-3xl">medical_services</span>
+            <span className="material-symbols-outlined text-3xl">stars</span>
           </div>
           <div>
-            <h3 className="font-serif text-lg font-bold text-primary">No hay tratamientos registrados</h3>
+            <h3 className="font-serif text-lg font-bold text-primary">No hay servicios registrados</h3>
             <p className="text-xs text-on-surface-variant max-w-sm mt-1">
-              Agrega los tratamientos reales que ofrece tu clínica (quiropodia, masajes, esmaltado, etc.) con sus precios y duración.
+              Agrega tus servicios de Astrología, Tarot u otras sesiones con sus precios y duración.
             </p>
           </div>
           <button
@@ -162,7 +162,7 @@ export default function ServiciosPage() {
             className="mt-2 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container transition-all flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
-            <span>Registrar Primer Tratamiento</span>
+            <span>Registrar Primer Servicio</span>
           </button>
         </div>
       ) : (
@@ -176,22 +176,22 @@ export default function ServiciosPage() {
                 <div className="flex items-start justify-between gap-2">
                   <span
                     className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                      srv.category === 'podologia'
-                        ? 'bg-primary-container/10 text-primary-container'
-                        : srv.category === 'masaje'
-                        ? 'bg-secondary-container/40 text-secondary'
-                        : srv.category === 'manicura'
-                        ? 'bg-pink-100 text-pink-700'
+                      srv.category === 'astrologia' || srv.category === 'podologia'
+                        ? 'bg-primary-fixed text-primary'
+                        : srv.category === 'tarot' || srv.category === 'masaje'
+                        ? 'bg-secondary-fixed text-secondary'
+                        : srv.category === 'otros' || srv.category === 'manicura'
+                        ? 'bg-secondary-container text-on-secondary-container'
                         : 'bg-tertiary-fixed text-on-tertiary-fixed'
                     }`}
                   >
-                    {srv.category === 'podologia'
-                      ? 'Podología'
-                      : srv.category === 'masaje'
-                      ? 'Masoterapia'
-                      : srv.category === 'manicura'
-                      ? 'Manicura & Pedicura'
-                      : 'Bono Multi-Sesión'}
+                    {srv.category === 'astrologia' || srv.category === 'podologia'
+                      ? 'Astrología'
+                      : srv.category === 'tarot' || srv.category === 'masaje'
+                      ? 'Tarot'
+                      : srv.category === 'otros' || srv.category === 'manicura'
+                      ? 'Otros Servicios'
+                      : 'Paquete'}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -248,11 +248,11 @@ export default function ServiciosPage() {
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center">
                   <span className="material-symbols-outlined text-[18px]">
-                    {editingService ? 'edit' : 'medical_services'}
+                    {editingService ? 'edit' : 'stars'}
                   </span>
                 </span>
                 <h3 className="font-serif text-xl font-bold text-primary">
-                  {editingService ? 'Editar Tratamiento' : 'Nuevo Tratamiento'}
+                  {editingService ? 'Editar Servicio' : 'Nuevo Servicio'}
                 </h3>
               </div>
               <button
@@ -267,12 +267,12 @@ export default function ServiciosPage() {
             <form onSubmit={handleSave} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-on-surface-variant block mb-1">
-                  Nombre del Tratamiento *
+                  Nombre del Servicio *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ej. Quiropodia Preventiva / Masaje Linfático / Esmaltado Semipermanente"
+                  placeholder="Ej. Carta Natal / Revolución Solar / Lectura de Tarot"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
@@ -288,9 +288,9 @@ export default function ServiciosPage() {
                   onChange={(e) => setCategory(e.target.value as ServicePackage['category'])}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="podologia">Podología Clínica</option>
-                  <option value="masaje">Masoterapia & Bienestar</option>
-                  <option value="manicura">Manicura & Pedicura</option>
+                  <option value="astrologia">Astrología</option>
+                  <option value="tarot">Tarot</option>
+                  <option value="otros">Otros Servicios</option>
                   <option value="paquete">Paquete o Bono</option>
                 </select>
               </div>

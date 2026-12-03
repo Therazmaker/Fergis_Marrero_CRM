@@ -58,7 +58,7 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-    window.addEventListener('adranna-sync-change', handleSyncChange);
+    window.addEventListener('fergis-sync-change', handleSyncChange);
 
     // Si inicia online y quedaron pendientes de una sesión previa, sincronizar
     if (navigator.onLine !== false && dbService.getPendingSyncCount() > 0) {
@@ -68,7 +68,7 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('adranna-sync-change', handleSyncChange);
+      window.removeEventListener('fergis-sync-change', handleSyncChange);
     };
   }, [refreshQueueCount, triggerSync]);
 
@@ -104,12 +104,12 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
           ) : null}
 
           <Link href="/" className="flex items-center gap-space-xs">
-            <BrandLogo variant="emblem" size={44} />
-            <span className="font-serif text-2xl font-bold text-primary tracking-tight">
-              Adranna
+            <BrandLogo variant="emblem" size={40} />
+            <span className="font-serif text-xl sm:text-2xl font-bold text-primary tracking-tight">
+              Fergis Marrero
             </span>
-            <span className="text-xs uppercase tracking-widest text-secondary font-semibold font-sans">
-              Spa
+            <span className="hidden sm:inline text-[11px] uppercase tracking-widest text-secondary font-semibold font-sans">
+              Astrología &amp; Tarot
             </span>
           </Link>
 
@@ -130,14 +130,8 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
             <Link href="/servicios" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors">
               Servicios
             </Link>
-            <Link href="/inventario" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors">
-              Inventario
-            </Link>
-            <Link href="/equipo" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors">
-              Equipo
-            </Link>
             {isAdmin && (
-              <Link href="/contabilidad" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center gap-1">
+              <Link href="/contabilidad" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-tertiary bg-tertiary-fixed/70 hover:bg-tertiary-fixed border border-tertiary/25 transition-colors flex items-center gap-1">
                 <span className="material-symbols-outlined text-[15px]">account_balance_wallet</span>
                 Contabilidad
               </Link>

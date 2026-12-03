@@ -1,5 +1,5 @@
-// Adranna Spa CRM Service Worker for PWA
-const CACHE_NAME = 'adranna-crm-v3';
+// Fergis Marrero CRM Service Worker for PWA
+const CACHE_NAME = 'fergis-marrero-crm-v1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -9,7 +9,7 @@ import { getAptAmountForMethod, getAptPayments, getPaymentOption, isMixedPayment
 import { exportCashReconciliationExcel } from '@/lib/excelExport';
 import { getLocalDateStr, getStartOfWeekLocal, getStartOfMonthLocal, getQuincenaRangeLocal } from '@/lib/dateUtils';
 import { formatTime12 } from '@/lib/timeUtils';
-import FergisPayrollCard from '@/components/FergisPayrollCard';
+
 
 const EXPENSE_CATEGORIES = [
   { label: 'Insumos Clínicos & Descartables', value: 'insumos' },
@@ -47,7 +47,7 @@ interface CashBoxSavedState {
   closingNotes: string;
 }
 
-const CASH_BOX_STORAGE_KEY = 'adranna_cash_box_state_v1';
+const CASH_BOX_STORAGE_KEY = 'fergis_cash_box_state_v1';
 
 export default function ContabilidadPage() {
   const { role, isAdmin, user } = useAuth();
@@ -852,7 +852,7 @@ export default function ContabilidadPage() {
                   setCashierName(e.target.value);
                   persistCashBoxState({ cashierName: e.target.value });
                 }}
-                placeholder="Ej. Recepción Turno Tarde / Dra. Adranna"
+                placeholder="Ej. Fergis Marrero"
                 className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -1515,7 +1515,7 @@ export default function ContabilidadPage() {
       </section>
 
       {/* Fergis: resumen quincenal (sueldo, descuento de horas, comisión y propinas) */}
-      <FergisPayrollCard appointments={appointments} />
+
 
       {/* Registro de Egresos & Compras del Spa */}
       <section className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-high/60 shadow-xs space-y-4">

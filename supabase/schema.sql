@@ -1,5 +1,5 @@
 -- ==============================================================================
--- ADRANNA SPA & CLÍNICA CRM - ESQUEMA COMPLETO SUPABASE (POSTGRESQL)
+-- FERGIS MARRERO CRM (ASTROLOGÍA & TAROT) - ESQUEMA COMPLETO SUPABASE (POSTGRESQL)
 -- Puedes pegar y ejecutar todo este bloque en Supabase -> SQL Editor -> New Query
 -- Es 100% seguro ejecutarlo aunque ya tengas tablas creadas (usa IF NOT EXISTS)
 -- ==============================================================================
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS public.appointments (
   client_phone TEXT,
   professional_name TEXT NOT NULL,
   professional_role TEXT,
-  discipline TEXT DEFAULT 'podologia',
+  discipline TEXT DEFAULT 'astrologia',
   cabin_name TEXT NOT NULL,
   service_name TEXT NOT NULL,
   duration_minutes INTEGER DEFAULT 45,
@@ -96,7 +96,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_massage_records_client_id ON public.massag
 CREATE TABLE IF NOT EXISTS public.services (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
-  category TEXT DEFAULT 'podologia',
+  category TEXT DEFAULT 'astrologia',
   duration_minutes INTEGER DEFAULT 45,
   price NUMERIC(10,2) NOT NULL DEFAULT 0,
   description TEXT,

@@ -10,20 +10,17 @@ export default function BottomNav() {
   const { isAdmin } = useAuth();
 
   const baseNavItems = [
-    { label: 'Inicio', path: '/', icon: 'spa' },
+    { label: 'Inicio', path: '/', icon: 'auto_awesome' },
     { label: 'Agenda', path: '/agenda', icon: 'calendar_today' },
     { label: 'Clientes', path: '/clientes', icon: 'group' },
     { label: 'Seguimiento', path: '/mantenimiento', icon: 'notifications_active' },
-    { label: 'Servicios', path: '/servicios', icon: 'medical_services' },
-    { label: 'Inventario', path: '/inventario', icon: 'inventory_2' },
-    { label: 'Equipo', path: '/equipo', icon: 'badge' },
+    { label: 'Servicios', path: '/servicios', icon: 'stars' },
   ];
 
   const navItems = isAdmin
     ? [
-        ...baseNavItems.slice(0, 6),
+        ...baseNavItems,
         { label: 'Caja', path: '/contabilidad', icon: 'account_balance_wallet' },
-        baseNavItems[6],
       ]
     : baseNavItems;
 
@@ -40,7 +37,7 @@ export default function BottomNav() {
             <Link
               key={item.path}
               href={item.path}
-              className={`flex flex-col items-center justify-center min-w-[40px] py-1 transition-all ${
+              className={`flex flex-col items-center justify-center min-w-[44px] py-1 transition-all ${
                 isActive
                   ? 'text-primary font-bold scale-105'
                   : 'text-on-surface-variant/80 hover:text-primary font-medium'

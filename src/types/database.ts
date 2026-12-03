@@ -56,8 +56,8 @@ export interface Client {
   notes?: string;
   hasMedicalAlert?: boolean;
   medicalAlertDescription?: string;
-  // Último aviso de mantenimiento enviado por WhatsApp (YYYY-MM-DD) por disciplina
-  maintenanceContacts?: Partial<Record<'podologia' | 'masaje', string>>;
+  // Último aviso de seguimiento enviado por WhatsApp (YYYY-MM-DD) por disciplina
+  maintenanceContacts?: Partial<Record<'astrologia' | 'tarot' | 'podologia' | 'masaje', string>>;
   // Fecha (YYYY-MM-DD) de la última atención a la que ya se le hizo seguimiento post-servicio
   followUpSentFor?: string;
   createdAt: string;
@@ -70,7 +70,7 @@ export interface Appointment {
   clientPhone: string;
   professionalName: string;
   professionalRole: string;
-  discipline: 'podologia' | 'masaje';
+  discipline: 'astrologia' | 'tarot' | 'otros' | 'podologia' | 'masaje';
   cabinId: string;
   cabinName: string;
   serviceName: string;
@@ -203,7 +203,7 @@ export interface Professional {
 export interface ServicePackage {
   id: string;
   name: string;
-  category: 'podologia' | 'masaje' | 'manicura' | 'paquete';
+  category: 'astrologia' | 'tarot' | 'otros' | 'paquete' | 'podologia' | 'masaje' | 'manicura';
   durationMinutes: number;
   price: number;
   description: string;

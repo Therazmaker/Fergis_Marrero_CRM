@@ -2,22 +2,21 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Appointment, Client, Professional, ServicePackage, PaymentMethod } from '@/types/database';
+import { Appointment, Client, ServicePackage, PaymentMethod } from '@/types/database';
 import { dbService } from '@/lib/dbService';
 import { formatTime12, getTimeOptions12 } from '@/lib/timeUtils';
 import { getLocalDateStr } from '@/lib/dateUtils';
 import { PAYMENT_METHOD_OPTIONS } from '@/lib/payments';
-import { getFergisConfig, getHourlyRate, isFergisName, normalizeHourlyRate } from '@/lib/fergis';
 
 export const BLOCK_COLOR_PALETTE = [
-  { id: '#7A4F3A', label: 'Terracota Spa' },
-  { id: '#2E6F5E', label: 'Esmeralda Clínica' },
-  { id: '#5B6291', label: 'Lavanda Relajante' },
-  { id: '#B87B31', label: 'Ámbar Dorado' },
-  { id: '#2F6889', label: 'Azul Clínico' },
-  { id: '#A8526B', label: 'Rosa Cuarzo' },
-  { id: '#52734D', label: 'Salvia Botánica' },
-  { id: '#9B4444', label: 'Coral Intenso' },
+  { id: '#8F263D', label: 'Rojo Cereza' },
+  { id: '#79543B', label: 'Marrón Cálido' },
+  { id: '#77764B', label: 'Verde Oliva' },
+  { id: '#B87B31', label: 'Ámbar Solar' },
+  { id: '#5B6291', label: 'Índigo Astral' },
+  { id: '#A8526B', label: 'Rosa Místico' },
+  { id: '#2F6889', label: 'Azul Celeste' },
+  { id: '#6B4E71', label: 'Amatista' },
 ];
 
 interface NewAppointmentModalProps {
@@ -46,22 +45,19 @@ export default function NewAppointmentModal({
   const isEdit = !!editingAppointment;
 
   // DB Data
-  const [professionalsList, setProfessionalsList] = useState<Professional[]>([]);
   const [servicesList, setServicesList] = useState<ServicePackage[]>([]);
 
   // Form State
   const [selectedClientId, setSelectedClientId] = useState('');
   const [clientSearchQuery, setClientSearchQuery] = useState('');
   const [isClientDropdownOpen, setIsClientDropdownOpen] = useState(false);
-  const [discipline, setDiscipline] = useState<'podologia' | 'masaje' | 'manicura'>('podologia');
+  const [discipline, setDiscipline] = useState<'astrologia' | 'tarot' | 'otros'>('astrologia');
   const [serviceName, setServiceName] = useState('');
   const [time, setTime] = useState('10:00');
   const [date, setDate] = useState(todayStr());
-  const [cabin, setCabin] = useState('Cabina 1');
-  const [professional, setProfessional] = useState('');
-  const [profRole, setProfRole] = useState('');
+  const [cabin, setCabin] = useState('Online');
   const [price, setPrice] = useState<string>('');
-  const [duration, setDuration] = useState<string>('45');
+  const [duration, setDuration] = useState<string>('60');
   const [notes, setNotes] = useState('');
   const [blockColor, setBlockColor] = useState(BLOCK_COLOR_PALETTE[0].id);
   const [customTag, setCustomTag] = useState('');
@@ -71,11 +67,6 @@ export default function NewAppointmentModal({
   const [depositAmount, setDepositAmount] = useState<string>('');
   const [depositPaymentMethod, setDepositPaymentMethod] = useState<PaymentMethod>('yape_plin');
   const [depositNotes, setDepositNotes] = useState('');
-  // Masaje realizado por Fergis (recepcionista): se activa al elegirla como profesional
-  const [fergisRate, setFergisRate] = useState<string>('');
-  const [fergisDuration, setFergisDuration] = useState<string>('');
-  const [fergisPrice, setFergisPrice] = useState<string>('');
-  const [fergisPercent, setFergisPercent] = useState<string>('40');
   const [tip, setTip] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -90,16 +81,20 @@ export default function NewAppointmentModal({
       const foundClient = clients.find((c) => c.id === editingAppointment.clientId);
       setClientSearchQuery(foundClient ? foundClient.name : editingAppointment.clientName || '');
       setIsClientDropdownOpen(false);
-      setDiscipline((editingAppointment.discipline as 'podologia' | 'masaje' | 'manicura') || 'podologia');
+      const mappedDisc =
+        editingAppointment.discipline === 'tarot' || editingAppointment.discipline === 'masaje'
+          ? 'tarot'
+          : editingAppointment.discipline === 'otros'
+          ? 'otros'
+          : 'astrologia';
+      setDiscipline(mappedDisc);
       setServiceName(editingAppointment.serviceName);
       setTime(editingAppointment.time);
       setDate(editingAppointment.date || todayStr());
-      setCabin(editingAppointment.cabinName);
-      setProfessional(editingAppointment.professionalName);
-      setProfRole(editingAppointment.professionalRole || '');
+      setCabin(editingAppointment.cabinName || 'Online');
       setPrice(editingAppointment.price ? String(editingAppointment.price) : '');
       setTip(editingAppointment.tipAmount && editingAppointment.tipAmount > 0 ? String(editingAppointment.tipAmount) : '');
-      setDuration(String(editingAppointment.durationMinutes || 45));
+      setDuration(String(editingAppointment.durationMinutes || 60));
       setNotes(editingAppointment.notes || '');
       setBlockColor(editingAppointment.blockColor || BLOCK_COLOR_PALETTE[0].id);
       setCustomTag(editingAppointment.customTag || '');
@@ -115,26 +110,16 @@ export default function NewAppointmentModal({
         setDepositPaymentMethod('yape_plin');
         setDepositNotes('');
       }
-      const fm = editingAppointment.fergisMassage;
-      {
-        const std = getHourlyRate(getFergisConfig());
-        const stored = Number(fm?.hourlyRate) || std;
-        const dur = Number(fm?.durationMinutes ?? editingAppointment.durationMinutes) || 0;
-        setFergisRate(String(normalizeHourlyRate(stored, dur, std).rate));
-      }
-      setFergisDuration(fm?.durationMinutes !== undefined ? String(fm.durationMinutes) : '');
-      setFergisPrice(fm?.price !== undefined ? String(fm.price) : '');
-      setFergisPercent(String(fm?.percent ?? getFergisConfig().defaultPercent));
     } else {
       const initialClient = clients.find((c) => c.id === selectedClientId) || clients[0];
       const initialId = initialClient?.id || '';
       setSelectedClientId(initialId);
       setClientSearchQuery(initialClient ? initialClient.name : '');
       setIsClientDropdownOpen(false);
-      setDiscipline('podologia');
+      setDiscipline('astrologia');
       setTime(defaultTime || '10:00');
       setDate(defaultDate || todayStr());
-      setCabin('Cabina 1');
+      setCabin('Online');
       setNotes('');
       setBlockColor(BLOCK_COLOR_PALETTE[0].id);
       setCustomTag('');
@@ -143,36 +128,21 @@ export default function NewAppointmentModal({
       setDepositAmount('');
       setDepositPaymentMethod('yape_plin');
       setDepositNotes('');
-      setFergisRate(String(getHourlyRate(getFergisConfig())));
-      setFergisDuration('');
-      setFergisPrice('');
-      setFergisPercent(String(getFergisConfig().defaultPercent));
       setServiceName('');
       setPrice('');
-      setDuration('45');
-      setProfessional('');
-      setProfRole('');
+      setDuration('60');
     }
 
-    Promise.all([dbService.getProfessionals(), dbService.getServices()]).then(
-      ([profs, srvs]) => {
-        if (!active) return;
-        setProfessionalsList(profs);
-        setServicesList(srvs);
+    dbService.getServices().then((srvs) => {
+      if (!active) return;
+      setServicesList(srvs);
 
-        if (!editingAppointment) {
-          if (profs.length > 0) {
-            setProfessional((prev) => prev || profs[0].name);
-            setProfRole((prev) => prev || profs[0].role);
-          }
-          if (srvs.length > 0) {
-            setServiceName((prev) => prev || srvs[0].name);
-            setPrice((prev) => (prev !== '' ? prev : srvs[0].price ? String(srvs[0].price) : ''));
-            setDuration((prev) => (prev !== '45' ? prev : String(srvs[0].durationMinutes || 45)));
-          }
-        }
+      if (!editingAppointment && srvs.length > 0) {
+        setServiceName((prev) => prev || srvs[0].name);
+        setPrice((prev) => (prev !== '' ? prev : srvs[0].price ? String(srvs[0].price) : ''));
+        setDuration((prev) => (prev !== '60' ? prev : String(srvs[0].durationMinutes || 60)));
       }
-    );
+    });
 
     return () => {
       active = false;
@@ -185,41 +155,24 @@ export default function NewAppointmentModal({
     const found = servicesList.find((s) => s.name === val);
     if (found) {
       setPrice(found.price ? String(found.price) : '');
-      setDuration(String(found.durationMinutes || 45));
-      if (found.category === 'podologia' || found.category === 'masaje') {
+      setDuration(String(found.durationMinutes || 60));
+      if (found.category === 'astrologia' || found.category === 'tarot' || found.category === 'otros') {
         setDiscipline(found.category);
-      } else if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(found.name)) {
-        setDiscipline('masaje');
-      } else if (/podo|pie|uña|call|quiropod/i.test(found.name)) {
-        setDiscipline('podologia');
+      } else if (/tarot|or[aá]culo|cartas/i.test(found.name)) {
+        setDiscipline('tarot');
+      } else {
+        setDiscipline('astrologia');
       }
     } else {
-      if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(val)) {
-        setDiscipline('masaje');
-      } else if (/podo|pie|uña|call|quiropod/i.test(val)) {
-        setDiscipline('podologia');
-      }
-    }
-  };
-
-  // Cuando cambia el profesional en el dropdown
-  const handleProfSelect = (nameVal: string) => {
-    setProfessional(nameVal);
-    if (isFergisName(nameVal)) setDiscipline('masaje');
-    const found = professionalsList.find((p) => p.name === nameVal);
-    if (found) {
-      setProfRole(found.role);
-      if (/masaj|masoterap/i.test(found.role || '') && !/podo|pie|uña|quiropod/i.test(serviceName)) {
-        setDiscipline('masaje');
-      } else if (/podo/i.test(found.role || '') && !/masaj|relaj|corporal/i.test(serviceName)) {
-        setDiscipline('podologia');
+      if (/tarot|or[aá]culo|cartas/i.test(val)) {
+        setDiscipline('tarot');
+      } else if (/astro|carta|solar|sinastr|tr[aá]nsit/i.test(val)) {
+        setDiscipline('astrologia');
       }
     }
   };
 
   if (!isOpen) return null;
-
-  const isFergis = isFergisName(professional);
 
   const filteredClients = clients.filter((c) => {
     const q = clientSearchQuery.trim().toLowerCase();
@@ -241,58 +194,33 @@ export default function NewAppointmentModal({
     e.preventDefault();
     if (!client) return;
     if (!serviceName.trim()) {
-      alert('Por favor ingresa o selecciona un tratamiento.');
-      return;
-    }
-    if (!professional.trim()) {
-      alert('Por favor indica qué profesional atenderá la cita.');
+      alert('Por favor ingresa o selecciona un servicio.');
       return;
     }
 
     setIsSaving(true);
 
     const numericPrice = Number(price) || 0;
-    const numericDuration = Number(duration) || 45;
+    const numericDuration = Number(duration) || 60;
     const numDeposit = hasDeposit ? Number(depositAmount) || 0 : 0;
-
-    // Si la cita ya tenía productos asociados, el servicePrice es el precio base del servicio.
-    // De lo contrario, el precio ingresado en este formulario corresponde directamente al precio del servicio.
-    const prevProdTotal = editingAppointment?.productsTotal || 0;
-    const computedServicePrice =
-      prevProdTotal > 0
-        ? Math.max(0, numericPrice - prevProdTotal)
-        : numericPrice;
-
-    // Al editar se conserva la tarifa hora con la que se agendó
-    const fergisMassage: Appointment['fergisMassage'] = isFergis
-      ? {
-          durationMinutes: fergisDuration.trim() !== '' ? Number(fergisDuration) || 0 : undefined,
-          price: fergisPrice.trim() !== '' ? Number(fergisPrice) || 0 : undefined,
-          percent: Number(fergisPercent) || 0,
-          hourlyRate: Number(fergisRate) || getHourlyRate(getFergisConfig()),
-        }
-      : undefined;
 
     const base = {
       clientId: client.id,
       clientName: client.name,
       clientPhone: client.phone,
-      professionalName: professional.trim(),
-      professionalRole: profRole.trim() || 'Especialista',
-      discipline: (discipline === 'manicura' ? 'podologia' : discipline) as 'podologia' | 'masaje',
-      cabinId: 'cab-1',
-      cabinName: cabin.trim(),
+      professionalName: 'Fergis Marrero',
+      professionalRole: 'Astróloga & Tarotista',
+      discipline,
+      cabinId: 'online',
+      cabinName: cabin.trim() || 'Online',
       serviceName: serviceName.trim(),
       durationMinutes: numericDuration,
       price: numericPrice,
-      servicePrice: computedServicePrice,
-      soldProducts: editingAppointment?.soldProducts,
-      productsTotal: editingAppointment?.productsTotal,
+      servicePrice: numericPrice,
       depositAmount: numDeposit > 0 ? numDeposit : undefined,
       depositPaymentMethod: numDeposit > 0 ? depositPaymentMethod : undefined,
       depositDate: numDeposit > 0 ? (editingAppointment?.depositDate || date || todayStr()) : undefined,
       depositNotes: numDeposit > 0 ? depositNotes.trim() || undefined : undefined,
-      fergisMassage,
       ...(editingAppointment?.status === 'completado'
         ? {
             tipAmount: Number(tip) || 0,
@@ -493,14 +421,14 @@ export default function NewAppointmentModal({
             )}
           </div>
 
-          {/* 2. Tratamiento / Servicio */}
+          {/* 2. Servicio */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                2. Tratamiento Específico *
+                2. Servicio / Consulta *
               </label>
               <Link href="/servicios" onClick={onClose} className="text-[11px] text-primary font-bold hover:underline">
-                + Gestionar Tarifario
+                + Gestionar Servicios
               </Link>
             </div>
 
@@ -511,7 +439,7 @@ export default function NewAppointmentModal({
                   onChange={(e) => handleServiceSelect(e.target.value)}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="">-- Seleccionar Tratamiento del Catálogo --</option>
+                  <option value="">-- Seleccionar Servicio del Catálogo --</option>
                   {servicesList.map((s) => (
                     <option key={s.id} value={s.name}>
                       {s.name} ({s.durationMinutes} min - S/ {s.price})
@@ -522,15 +450,15 @@ export default function NewAppointmentModal({
                 <div className="relative">
                   <input
                     type="text"
-                    placeholder="O escribe un tratamiento personalizado..."
+                    placeholder="O escribe un servicio personalizado..."
                     value={serviceName}
                     onChange={(e) => {
                       const val = e.target.value;
                       setServiceName(val);
-                      if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(val)) {
-                        setDiscipline('masaje');
-                      } else if (/podo|pie|uña|call|quiropod/i.test(val)) {
-                        setDiscipline('podologia');
+                      if (/tarot|or[aá]culo|cartas/i.test(val)) {
+                        setDiscipline('tarot');
+                      } else if (/astro|carta|solar|sinastr|tr[aá]nsit/i.test(val)) {
+                        setDiscipline('astrologia');
                       }
                     }}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-2.5 text-xs font-semibold text-on-surface"
@@ -542,118 +470,78 @@ export default function NewAppointmentModal({
                 <input
                   type="text"
                   required
-                  placeholder="Ej. Quiropodia Integral / Masaje Descontracturante / Manicura Spa"
+                  placeholder="Ej. Carta Natal / Revolución Solar / Lectura de Tarot"
                   value={serviceName}
                   onChange={(e) => {
                     const val = e.target.value;
                     setServiceName(val);
-                    if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(val)) {
-                      setDiscipline('masaje');
-                    } else if (/podo|pie|uña|call|quiropod/i.test(val)) {
-                      setDiscipline('podologia');
+                    if (/tarot|or[aá]culo|cartas/i.test(val)) {
+                      setDiscipline('tarot');
+                    } else if (/astro|carta|solar|sinastr|tr[aá]nsit/i.test(val)) {
+                      setDiscipline('astrologia');
                     }
                   }}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <span className="text-[10px] text-outline mt-1 block">
-                  Consejo: Agrega tus tratamientos en Servicios para seleccionarlos con un click.
+                  Consejo: Agrega tus servicios en el menú Servicios para seleccionarlos con un click.
                 </span>
               </div>
             )}
 
-            {/* Selector visible de Disciplina */}
+            {/* Selector visible de Categoría */}
             <div className="flex items-center justify-between bg-surface-container-low p-2 rounded-xl border border-surface-container-high mt-1.5">
               <span className="text-[11px] font-bold text-on-surface-variant flex items-center gap-1">
-                <span className="material-symbols-outlined text-[15px] text-primary">category</span>
-                Especialidad de la cita:
+                <span className="material-symbols-outlined text-[15px] text-primary">auto_awesome</span>
+                Categoría:
               </span>
               <div className="inline-flex rounded-lg bg-surface-container-high p-0.5 gap-1">
                 <button
                   type="button"
-                  onClick={() => setDiscipline('podologia')}
+                  onClick={() => setDiscipline('astrologia')}
                   className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                    discipline === 'podologia'
+                    discipline === 'astrologia'
                       ? 'bg-primary text-white shadow-xs'
                       : 'text-on-surface-variant hover:text-primary'
                   }`}
                 >
-                  Podología
+                  Astrología
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDiscipline('masaje')}
+                  onClick={() => setDiscipline('tarot')}
                   className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                    discipline === 'masaje'
+                    discipline === 'tarot'
                       ? 'bg-secondary text-white shadow-xs'
                       : 'text-on-surface-variant hover:text-secondary'
                   }`}
                 >
-                  Masajes / Spa
+                  Tarot
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiscipline('otros')}
+                  className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
+                    discipline === 'otros'
+                      ? 'bg-tertiary text-white shadow-xs'
+                      : 'text-on-surface-variant hover:text-tertiary'
+                  }`}
+                >
+                  Otro
                 </button>
               </div>
             </div>
           </div>
 
-          {/* 3. Profesional */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                3. Profesional Asignada *
-              </label>
-              <Link href="/equipo" onClick={onClose} className="text-[11px] text-primary font-bold hover:underline">
-                + Ver / Agregar Equipo
-              </Link>
-            </div>
-
-            {professionalsList.length > 0 ? (
-              <div className="space-y-2">
-                <select
-                  value={professional}
-                  onChange={(e) => handleProfSelect(e.target.value)}
-                  className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">-- Seleccionar Profesional --</option>
-                  {professionalsList.map((p) => (
-                    <option key={p.id} value={p.name}>
-                      {p.name} ({p.role})
-                    </option>
-                  ))}
-                </select>
-
-                <input
-                  type="text"
-                  placeholder="O escribe el nombre de la profesional..."
-                  value={professional}
-                  onChange={(e) => setProfessional(e.target.value)}
-                  className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-2.5 text-xs font-semibold text-on-surface"
-                />
-              </div>
-            ) : (
-              <div>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ej. Carmen Mendoza (Podóloga)"
-                  value={professional}
-                  onChange={(e) => setProfessional(e.target.value)}
-                  className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <span className="text-[10px] text-outline mt-1 block">
-                  Registra a tus podólogas, masajistas y manicuristas en el menú Equipo.
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* 4. Cabina / Ubicación */}
+          {/* 3. Modalidad y Precio */}
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-on-surface-variant block">
-                Cabina / Espacio
+                Modalidad / Canal
               </label>
               <input
                 type="text"
-                placeholder="Ej. Cabina 1 / Cabina Spa / Manicura"
+                placeholder="Ej. Online / Zoom / Presencial"
                 value={cabin}
                 onChange={(e) => setCabin(e.target.value)}
                 className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
@@ -861,7 +749,7 @@ export default function NewAppointmentModal({
                         </span>
                       </div>
                       <div className="text-right flex-shrink-0 font-bold">
-                        <span className="text-[10px] text-outline block">Saldo a cobrar en cabina</span>
+                        <span className="text-[10px] text-outline block">Saldo a cobrar en sesión</span>
                         <span className="text-xs text-primary font-extrabold">S/ {remaining.toFixed(2)}</span>
                       </div>
                     </div>
@@ -870,121 +758,6 @@ export default function NewAppointmentModal({
               </div>
             )}
           </div>
-
-          {/* 6b. Masaje realizado por Fergis (descuento de horas + comisión) */}
-          {isFergis && (
-          <div className="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-tertiary-container">badge</span>
-                <span>Masaje de Fergis: descuento de horas y comisión</span>
-              </span>
-              {isFergis && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 border border-violet-300">
-                  Fergis
-                </span>
-              )}
-            </div>
-
-            {(() => {
-              const config = getFergisConfig();
-              const hourlyRate = fergisRate.trim() !== '' ? Number(fergisRate) || 0 : getHourlyRate(config);
-              const effDuration =
-                fergisDuration.trim() !== '' ? Number(fergisDuration) || 0 : Number(duration) || 0;
-              const effPrice = fergisPrice.trim() !== '' ? Number(fergisPrice) || 0 : Number(price) || 0;
-              const pct = Number(fergisPercent) || 0;
-              const deduction = (effDuration / 60) * hourlyRate;
-              const commission = (effPrice * pct) / 100;
-              const net = commission - deduction;
-              const cleanNum = (v: string) => v.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
-              return (
-                <div className="pt-2 border-t border-surface-container-high space-y-2.5">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-on-surface-variant block">
-                        Valor hora (S/)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder={String(getHourlyRate(config))}
-                        value={fergisRate}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => setFergisRate(cleanNum(e.target.value))}
-                        className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                      <span className="text-[10px] text-outline block leading-tight">
-                        Por 1 hora completa. El sistema descuenta solo los minutos (30 min = media hora).
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-on-surface-variant block">
-                        Tiempo (min)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder={duration || '60'}
-                        value={fergisDuration}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => setFergisDuration(cleanNum(e.target.value))}
-                        className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-on-surface-variant block">
-                        Precio (S/)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder={price || '0'}
-                        value={fergisPrice}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => setFergisPrice(cleanNum(e.target.value))}
-                        className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-on-surface-variant block">
-                        Comisión (%)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="40"
-                        value={fergisPercent}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => setFergisPercent(cleanNum(e.target.value))}
-                        className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-outline block">
-                    Si dejas tiempo o precio vacíos, se usan los de la cita (el precio final al cobrar).
-                  </span>
-
-                  <div className="p-2.5 rounded-xl text-[11px] bg-primary-container/10 border border-primary/20 text-on-surface space-y-1">
-                    <div className="flex justify-between">
-                      <span>Descuento ({(effDuration / 60).toFixed(2)} h × S/ {hourlyRate.toFixed(2)})</span>
-                      <span className="font-bold text-error">− S/ {deduction.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Comisión ({pct}% de S/ {effPrice.toFixed(2)})</span>
-                      <span className="font-bold text-emerald-700">+ S/ {commission.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-primary/10">
-                      <span className="font-bold">Efecto en su pago</span>
-                      <span className={`font-extrabold ${net >= 0 ? 'text-emerald-700' : 'text-error'}`}>
-                        {net >= 0 ? '+' : '−'} S/ {Math.abs(net).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-          )}
 
           {/* 7. Color del Bloque en Vista Calendario */}
           <div className="space-y-1.5">

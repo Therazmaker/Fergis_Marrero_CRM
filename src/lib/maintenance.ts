@@ -37,7 +37,7 @@ export const DEFAULT_MAINTENANCE_SETTINGS: MaintenanceSettings = {
   podologiaTemplate: '',
 };
 
-const SETTINGS_KEY = 'adranna_maintenance_settings';
+const SETTINGS_KEY = 'fergis_maintenance_settings';
 
 export function loadMaintenanceSettings(): MaintenanceSettings {
   if (typeof window === 'undefined') return DEFAULT_MAINTENANCE_SETTINGS;
@@ -59,8 +59,8 @@ export function saveMaintenanceSettings(s: MaintenanceSettings): void {
 }
 
 export function getAptDiscipline(apt: Appointment): Discipline {
-  if (apt.discipline === 'masaje') return 'masaje';
-  if (/masaj|corporal|relaj|descontract|piedras|reduct/i.test(apt.serviceName || '')) return 'masaje';
+  if (apt.discipline === 'tarot' || apt.discipline === 'masaje') return 'masaje';
+  if (/tarot|or[aá]culo|cartas/i.test(apt.serviceName || '')) return 'masaje';
   return 'podologia';
 }
 
@@ -261,15 +261,8 @@ function joinEs(xs: string[]): string {
 
 export function buildFollowUpMessage(item: FollowUpItem, template: string): string {
   const firstName = (item.client.name || '').trim().split(/\s+/)[0] || '';
-  // Masaje: usa el nombre del masaje ("masaje relajante"). Podología: texto amable genérico,
-  // porque el nombre del servicio suele ser técnico (ej. "Onicocriptosis").
-  const parts: string[] = [];
-  if (item.disciplines.includes('masaje')) {
-    const massageNames = item.services.filter((s) => /masaj/i.test(s)).map((s) => s.toLowerCase());
-    parts.push(...(massageNames.length > 0 ? massageNames : ['masaje']));
-  }
-  if (item.disciplines.includes('podologia')) parts.push('atención de podología');
-  const servicio = joinEs(parts);
+  const serviceNames = item.services.map((s) => s.toLowerCase()).filter(Boolean);
+  const servicio = serviceNames.length > 0 ? joinEs(serviceNames) : 'tu sesión';
   if (!template.trim()) return firstName ? `Hola ${firstName}, ` : 'Hola, ';
   return template
     .replace(/\{nombre\}/gi, firstName)

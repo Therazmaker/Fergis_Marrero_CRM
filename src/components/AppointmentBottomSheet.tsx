@@ -433,7 +433,7 @@ export default function AppointmentBottomSheet({
 
           <div className="grid grid-cols-2 gap-2">
             <a
-              href={`https://wa.me/${(appointment.clientPhone || '').replace(/\D/g, '')}?text=Hola%20${encodeURIComponent(appointment.clientName)},%20te%20recordamos%20tu%20cita%20en%20Adranna%20Spa%20el%20${appointment.date}%20a%20las%20${appointment.time}.`}
+              href={`https://wa.me/${(appointment.clientPhone || '').replace(/\D/g, '')}?text=Hola%20${encodeURIComponent(appointment.clientName)},%20te%20recordamos%20tu%20cita%20en%20Fergis%20Marrero%20el%20${appointment.date}%20a%20las%20${appointment.time}.`}
               target="_blank"
               rel="noreferrer"
               className="py-2.5 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold hover:bg-surface-variant transition-colors flex items-center justify-center gap-1.5"

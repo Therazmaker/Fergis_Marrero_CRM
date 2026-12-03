@@ -44,11 +44,11 @@ export default function LoginScreen() {
           </div>
           <div>
             <span className="text-xs uppercase tracking-widest text-secondary font-bold font-sans">
-              Podología &amp; Bienestar
+              Astrología &amp; Tarot
             </span>
           </div>
           <p className="text-xs text-on-surface-variant max-w-xs mx-auto pt-1">
-            Ingreso al sistema clínico y gestión de pacientes.
+            Ingreso al CRM de consultas, agenda y seguimiento de clientes.
           </p>
         </div>
 

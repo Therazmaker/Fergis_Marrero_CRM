@@ -1,12 +1,9 @@
 import React from 'react';
 
-const LOGO_W = 978;
-const LOGO_H = 831;
-
 /**
- * Logo oficial de Adranna Spa (public/brand/logo.png, fondo transparente).
- * - variant="full": logo completo (emblema + nombre). `size` = ancho en px.
- * - variant="emblem": solo el emblema circular (recorte por CSS). `size` = lado en px.
+ * Emblema y logotipo de Fergis Marrero (Astrología & Tarot).
+ * - variant="full": emblema + tipografía completa. `size` = ancho aproximado en px.
+ * - variant="emblem": solo el emblema circular celestial. `size` = lado en px.
  */
 export default function BrandLogo({
   variant = 'full',
@@ -18,35 +15,37 @@ export default function BrandLogo({
   className?: string;
 }) {
   if (variant === 'emblem') {
-    // Región del emblema en la imagen original: centro (445, 285), lado ~640
-    const side = 640;
-    const scale = size / side;
     return (
-      <span
-        role="img"
-        aria-label="Adranna Spa"
-        className={`inline-block flex-shrink-0 ${className}`}
-        style={{
-          width: size,
-          height: size,
-          backgroundImage: 'url(/brand/logo.png)',
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: `${LOGO_W * scale}px ${LOGO_H * scale}px`,
-          backgroundPosition: `${-(445 - side / 2) * scale}px ${-(285 - side / 2) * scale}px`,
-        }}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/brand/logo.svg"
+        alt="Fergis Marrero"
+        width={size}
+        height={size}
+        className={`inline-block flex-shrink-0 rounded-full shadow-xs ${className}`}
+        style={{ width: size, height: size }}
       />
     );
   }
 
+  const emblemSize = Math.max(56, Math.round(size * 0.42));
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/brand/logo.png"
-      alt="Adranna Spa"
-      width={size}
-      height={Math.round((size * LOGO_H) / LOGO_W)}
-      className={`object-contain ${className}`}
-      style={{ width: size, height: 'auto' }}
-    />
+    <div className={`inline-flex flex-col items-center gap-2 select-none ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/logo.svg"
+        alt="Fergis Marrero"
+        width={emblemSize}
+        height={emblemSize}
+        className="rounded-full shadow-md"
+        style={{ width: emblemSize, height: emblemSize }}
+      />
+      <div className="text-center leading-tight">
+        <div className="font-serif text-2xl font-bold text-primary tracking-tight">
+          Fergis Marrero
+        </div>
+      </div>
+    </div>
   );
 }
