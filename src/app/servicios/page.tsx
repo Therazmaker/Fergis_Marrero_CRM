@@ -3,6 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import { dbService } from '@/lib/dbService';
 import { ServicePackage } from '@/types/database';
+import { INITIAL_SERVICES } from '@/lib/mockData';
+import {
+  CurrencySettings,
+  DEFAULT_CURRENCY_SETTINGS,
+  formatUsd,
+  loadCurrencySettings,
+  penToUsd,
+  saveCurrencySettings,
+} from '@/lib/currency';
 
 const CATEGORIES = [
   { label: 'Todos', value: 'all' },
@@ -15,7 +24,10 @@ const CATEGORIES = [
 export default function ServiciosPage() {
   const [services, setServices] = useState<ServicePackage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSeeding, setIsSeeding] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [currency, setCurrency] = useState<CurrencySettings>(DEFAULT_CURRENCY_SETTINGS);
+  const [showCurrencyConfig, setShowCurrencyConfig] = useState(false);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,8 +42,34 @@ export default function ServiciosPage() {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
+    setCurrency(loadCurrencySettings());
     loadServices();
   }, []);
+
+  const updateCurrency = (next: CurrencySettings) => {
+    setCurrency(next);
+    saveCurrencySettings(next);
+  };
+
+  const handleLoadOfficialCatalog = async () => {
+    if (isSeeding) return;
+    setIsSeeding(true);
+    const existingNames = new Set(services.map((s) => s.name.trim().toLowerCase()));
+    for (const srv of INITIAL_SERVICES) {
+      if (!existingNames.has(srv.name.trim().toLowerCase())) {
+        await dbService.createService({
+          name: srv.name,
+          category: srv.category,
+          durationMinutes: srv.durationMinutes,
+          price: srv.price,
+          description: srv.description,
+          sessionsIncluded: srv.sessionsIncluded || 1,
+        });
+      }
+    }
+    await loadServices();
+    setIsSeeding(false);
+  };
 
   const loadServices = async () => {
     setIsLoading(true);
@@ -123,6 +161,75 @@ export default function ServiciosPage() {
         </button>
       </div>
 
+      {/* Barra de Tipo de Cambio & Comisión USD */}
+      <div className="bg-surface-container-lowest rounded-2xl px-4 py-3 border border-surface-container-high/80 shadow-xs space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-7 h-7 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center flex-shrink-0">
+              <span className="material-symbols-outlined text-[16px]">currency_exchange</span>
+            </span>
+            <div>
+              <span className="font-bold text-on-surface block leading-tight">
+                Equivalente en Dólares (USD)
+              </span>
+              <span className="text-[11px] text-on-surface-variant">
+                Tipo de cambio: <strong>S/ {currency.exchangeRate.toFixed(2)}</strong> · Comisión/cambio: <strong>+${currency.usdFeeBuffer} USD</strong>
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowCurrencyConfig((v) => !v)}
+            className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary text-[11px] font-bold border border-surface-container-high transition-colors flex items-center gap-1"
+          >
+            <span className="material-symbols-outlined text-[15px]">tune</span>
+            <span>{showCurrencyConfig ? 'Ocultar' : 'Ajustar cambio'}</span>
+          </button>
+        </div>
+
+        {showCurrencyConfig && (
+          <div className="pt-2.5 border-t border-surface-container-high grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                Tipo de cambio (S/ por $1 USD)
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
+                value={currency.exchangeRate}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  if (Number.isFinite(val) && val > 0) {
+                    updateCurrency({ ...currency, exchangeRate: val });
+                  }
+                }}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                Recargo comisión / cambio (+$ USD)
+              </label>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                value={currency.usdFeeBuffer}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  if (Number.isFinite(val) && val >= 0) {
+                    updateCurrency({ ...currency, usdFeeBuffer: val });
+                  }
+                }}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Filtros por Categoría */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-gutter-mobile px-gutter-mobile">
         {CATEGORIES.map((cat) => (
@@ -157,13 +264,25 @@ export default function ServiciosPage() {
               Agrega tus servicios de Astrología, Tarot u otras sesiones con sus precios y duración.
             </p>
           </div>
-          <button
-            onClick={openNewModal}
-            className="mt-2 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container transition-all flex items-center gap-1.5"
-          >
-            <span className="material-symbols-outlined text-[18px]">add</span>
-            <span>Registrar Primer Servicio</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+            <button
+              type="button"
+              onClick={handleLoadOfficialCatalog}
+              disabled={isSeeding}
+              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container transition-all flex items-center gap-1.5 disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+              <span>{isSeeding ? 'Cargando tarifario...' : 'Cargar Tarifario Oficial (14 servicios)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={openNewModal}
+              className="px-4 py-2.5 rounded-xl bg-surface-container-low text-primary border border-primary/25 text-xs font-bold shadow-xs hover:bg-surface-container transition-all flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[18px]">add</span>
+              <span>Registrar Manualmente</span>
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -225,13 +344,21 @@ export default function ServiciosPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-surface-container-high">
+              <div className="flex items-end justify-between pt-3 border-t border-surface-container-high gap-2">
                 <div>
                   <span className="text-[10px] text-outline uppercase tracking-wider block font-bold">
-                    Tarifa
+                    Tarifa Soles
                   </span>
                   <span className="font-serif text-xl font-bold text-primary">
                     S/ {srv.price} PEN
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] text-outline uppercase tracking-wider block font-bold">
+                    Tarifa Dólares
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-serif text-sm font-bold border border-secondary/20">
+                    {formatUsd(penToUsd(srv.price, currency))}
                   </span>
                 </div>
               </div>
@@ -324,6 +451,9 @@ export default function ServiciosPage() {
                     onChange={(e) => setPrice(Number(e.target.value))}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  <span className="text-[11px] font-bold text-secondary mt-1 block">
+                    Equivalente: {formatUsd(penToUsd(price, currency))} (incl. +${currency.usdFeeBuffer} cambio/comisión)
+                  </span>
                 </div>
               </div>
 

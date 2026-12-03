@@ -3,6 +3,7 @@ import { getLocalDateStr } from './dateUtils';
 import {
   INITIAL_CLIENTS,
   INITIAL_APPOINTMENTS,
+  INITIAL_SERVICES,
   INITIAL_SOFIA_PODOLOGY_RECORD,
   INITIAL_CAMILA_MASSAGE_RECORD,
 } from './mockData';
@@ -968,6 +969,11 @@ export const dbService = {
       } catch {
         // fallback
       }
+    }
+
+    if (cached.length === 0 && !isSupabaseConfigured()) {
+      writeLocal('fergis_services', INITIAL_SERVICES);
+      return INITIAL_SERVICES;
     }
 
     return cached;

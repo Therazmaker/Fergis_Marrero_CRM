@@ -178,3 +178,32 @@ CREATE POLICY "Acceso total expenses" ON public.expenses FOR ALL USING (true) WI
 
 DROP POLICY IF EXISTS "Acceso total audit_logs" ON public.audit_logs;
 CREATE POLICY "Acceso total audit_logs" ON public.audit_logs FOR ALL USING (true) WITH CHECK (true);
+
+-- ==============================================================================
+-- TARIFARIO INICIAL DE FERGIS MARRERO (ASTROLOGÍA & TAROT)
+-- Seguro de re-ejecutar: solo inserta cada servicio si aún no existe por nombre
+-- ==============================================================================
+INSERT INTO public.services (name, category, duration_minutes, price, description, sessions_included)
+SELECT v.name, v.category, v.duration_minutes, v.price, v.description, v.sessions_included
+FROM (
+  VALUES
+    -- TAROT
+    ('Sesión Completa Virtual (Tarot)', 'tarot', 60, 120.00, 'Lectura completa de Tarot en modalidad virtual (1 hora).', 1),
+    ('Tarot: 1 Pregunta', 'tarot', 15, 15.00, 'Consulta puntual de Tarot por 1 pregunta.', 1),
+    ('Tarot: 2 Preguntas', 'tarot', 20, 25.00, 'Consulta de Tarot por 2 preguntas.', 1),
+    ('Tarot: 3 Preguntas', 'tarot', 25, 35.00, 'Consulta de Tarot por 3 preguntas.', 1),
+    ('Tarot: 4 Preguntas', 'tarot', 30, 50.00, 'Consulta de Tarot por 4 preguntas.', 1),
+    ('Tarot: 5 Preguntas', 'tarot', 35, 60.00, 'Consulta de Tarot por 5 preguntas.', 1),
+    ('Tarot: 10 Preguntas (o Plan Mensual)', 'tarot', 60, 100.00, 'Paquete de 10 preguntas de Tarot (en una sesión o distribuidas durante el mes).', 10),
+    -- ASTROLOGÍA
+    ('Carta Natal', 'astrologia', 60, 250.00, 'Lectura e interpretación completa de tu Carta Natal.', 1),
+    ('Carta Natal Infantil', 'astrologia', 60, 250.00, 'Lectura de Carta Natal orientada al acompañamiento y potencial infantil.', 1),
+    ('Revolución Solar', 'astrologia', 60, 250.00, 'Análisis astrológico de tu nuevo año solar, ciclos y energías clave.', 1),
+    ('Tránsitos Astrológicos', 'astrologia', 60, 250.00, 'Lectura de los tránsitos planetarios actuales y próximos sobre tu carta.', 1),
+    ('Sinastría', 'astrologia', 75, 300.00, 'Comparación de dos cartas natales para comprender dinámicas y afinidades del vínculo.', 1),
+    ('Carta Compuesta', 'astrologia', 75, 300.00, 'Análisis de la carta compuesta como entidad propia de la relación.', 1),
+    ('Sesión Big Three (Sol, Ascendente y Luna)', 'astrologia', 45, 120.00, 'Sesión enfocada en tu tríada principal: Sol, Ascendente y Luna.', 1)
+) AS v(name, category, duration_minutes, price, description, sessions_included)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.services s WHERE s.name = v.name
+);
