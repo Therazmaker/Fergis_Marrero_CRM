@@ -12,18 +12,19 @@ import { formatTime12 } from '@/lib/timeUtils';
 
 
 const EXPENSE_CATEGORIES = [
-  { label: 'Insumos Clínicos & Descartables', value: 'insumos' },
-  { label: 'Alquiler & Local', value: 'alquiler' },
-  { label: 'Servicios (Luz, Agua, Internet)', value: 'servicios' },
-  { label: 'Honorarios / Personal', value: 'personal' },
+  { label: 'Comisión PayPal / Ligo', value: 'comisiones' },
+  { label: 'Servicios (Internet, Zoom, Apps)', value: 'servicios' },
+  { label: 'Materiales (Tarot, Velas, Insumos)', value: 'insumos' },
+  { label: 'Espacio / Estudio', value: 'alquiler' },
   { label: 'Otros Gastos', value: 'otros' },
 ];
 
 const PAYMENT_METHODS: { label: string; value: PaymentMethod; icon: string }[] = [
-  { label: 'Efectivo', value: 'efectivo', icon: 'payments' },
   { label: 'Yape / Plin', value: 'yape_plin', icon: 'qr_code_2' },
-  { label: 'Tarjeta / POS', value: 'tarjeta', icon: 'credit_card' },
   { label: 'Transferencia', value: 'transferencia', icon: 'account_balance' },
+  { label: 'PayPal', value: 'paypal', icon: 'public' },
+  { label: 'Ligo', value: 'ligo', icon: 'account_balance_wallet' },
+  { label: 'Efectivo', value: 'efectivo', icon: 'payments' },
 ];
 
 const PEN_DENOMINATIONS = [
@@ -76,7 +77,7 @@ export default function ContabilidadPage() {
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
   const [expDescription, setExpDescription] = useState('');
   const [expAmount, setExpAmount] = useState<number>(0);
-  const [expCategory, setExpCategory] = useState<Expense['category']>('insumos');
+  const [expCategory, setExpCategory] = useState<Expense['category']>('comisiones');
   const [expPaymentMethod, setExpPaymentMethod] = useState<Expense['paymentMethod']>('efectivo');
   const [expDate, setExpDate] = useState(() => getLocalDateStr());
   const [expNotes, setExpNotes] = useState('');
@@ -667,7 +668,7 @@ export default function ContabilidadPage() {
         </div>
 
         {/* Tarjetas por Método de Pago */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {paymentBreakdown.map((pm) => (
             <div
               key={pm.value}

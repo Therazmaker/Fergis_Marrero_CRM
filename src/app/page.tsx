@@ -14,7 +14,8 @@ import { computeFollowUps, computeMaintenance, loadMaintenanceSettings } from '@
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Fergis Marrero';
+  const rawName = (user?.user_metadata?.full_name || '').trim();
+  const displayName = rawName ? rawName.split(/\s+/)[0] : 'Fergis';
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -183,7 +184,7 @@ export default function DashboardPage() {
               auto_awesome
             </span>
             <span className="text-xs font-semibold tracking-wide">
-              Fergis Marrero · Astrología &amp; Tarot
+              Fergis Marrero · Espiritualidad
             </span>
           </div>
           <div className="flex items-center gap-1 text-on-surface-variant text-xs font-medium">

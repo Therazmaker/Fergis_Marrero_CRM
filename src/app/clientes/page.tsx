@@ -62,12 +62,50 @@ const COMMON_PREEXISTING = [
   'Embarazo',
 ];
 
+const ZODIAC_SIGNS = [
+  'Aries',
+  'Tauro',
+  'Géminis',
+  'Cáncer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Escorpio',
+  'Sagitario',
+  'Capricornio',
+  'Acuario',
+  'Piscis',
+];
+
+function getZodiacSignFromDate(ymd: string): string {
+  if (!ymd || !ymd.includes('-')) return '';
+  const parts = ymd.split('-').map(Number);
+  if (parts.length < 3) return '';
+  const m = parts[1];
+  const d = parts[2];
+  if (!m || !d) return '';
+  if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 'Aries';
+  if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 'Tauro';
+  if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return 'Géminis';
+  if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return 'Cáncer';
+  if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 'Leo';
+  if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 'Virgo';
+  if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return 'Libra';
+  if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return 'Escorpio';
+  if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return 'Sagitario';
+  if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 'Capricornio';
+  if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 'Acuario';
+  return 'Piscis';
+}
+
 // ─── Formulario vacío ─────────────────────────────────────────────────────────
 const EMPTY_FORM = {
   name: '',
   phone: '',
   email: '',
   birthdate: '',
+  country: '',
+  zodiacSign: '',
   condition: '',
   preexistingConditions: [] as string[],
   currentMedications: '',
@@ -96,7 +134,7 @@ function DeleteConfirmDialog({
             <span className="material-symbols-outlined text-[28px] text-error">person_remove</span>
           </div>
           <div>
-            <h3 className="font-serif text-xl font-bold text-error">Eliminar Paciente</h3>
+            <h3 className="font-serif text-xl font-bold text-error">Eliminar Cliente</h3>
             <p className="text-xs text-on-surface-variant mt-1">
               ¿Eliminar definitivamente la ficha de{' '}
               <span className="font-bold text-on-surface">{client.name}</span>?
@@ -154,6 +192,8 @@ function ClientFormModal({
           phone: initial.phone,
           email: initial.email,
           birthdate: initial.birthdate || '',
+          country: initial.country || '',
+          zodiacSign: initial.zodiacSign || getZodiacSignFromDate(initial.birthdate || ''),
           condition: initial.tags
             .filter((t) => !['Nuevo Paciente', 'Paciente'].includes(t) && !t.toLowerCase().includes('vip'))
             .join(', '),
@@ -227,7 +267,7 @@ function ClientFormModal({
               <span className="material-symbols-outlined text-[18px]">{isEdit ? 'edit' : 'person_add'}</span>
             </span>
             <h3 className="font-serif text-xl font-bold text-primary">
-              {isEdit ? 'Editar Paciente' : 'Nuevo Paciente'}
+              {isEdit ? 'Editar Cliente' : 'Nuevo Cliente'}
             </h3>
           </div>
           <button
@@ -278,15 +318,50 @@ function ClientFormModal({
             </div>
           </div>
 
-          {/* Fecha de Nacimiento */}
-          <div>
-            <label className="text-xs font-bold text-on-surface-variant block mb-1">Fecha de Nacimiento</label>
-            <input
-              type="date"
-              value={form.birthdate}
-              onChange={(e) => set('birthdate', e.target.value)}
-              className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-            />
+          {/* Fecha de Nacimiento, País y Signo Zodiacal */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label className="text-xs font-bold text-on-surface-variant block mb-1">Fecha de Nacimiento</label>
+              <input
+                type="date"
+                value={form.birthdate}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const autoSign = getZodiacSignFromDate(val);
+                  setForm((prev) => ({
+                    ...prev,
+                    birthdate: val,
+                    zodiacSign: autoSign || prev.zodiacSign,
+                  }));
+                }}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-on-surface-variant block mb-1">País</label>
+              <input
+                type="text"
+                placeholder="Ej. Perú, Chile, España..."
+                value={form.country}
+                onChange={(e) => set('country', e.target.value)}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-on-surface-variant block mb-1">Signo Zodiacal</label>
+              <select
+                value={form.zodiacSign}
+                onChange={(e) => set('zodiacSign', e.target.value)}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">— Seleccionar —</option>
+                {ZODIAC_SIGNS.map((sign) => (
+                  <option key={sign} value={sign}>
+                    {sign}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {/* Condición / Tags */}
@@ -558,10 +633,14 @@ export default function ClientesPage() {
 
   // ── Filtered ──────────────────────────────────────────────────────────────
   const filtered = clients.filter((c) => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    const derivedSign = (c.zodiacSign || getZodiacSignFromDate(c.birthdate || '')).toLowerCase();
     const matchSearch =
+      !q ||
       c.name.toLowerCase().includes(q) ||
-      (c.phone || '').includes(q) ||
+      (c.phone || '').toLowerCase().includes(q) ||
+      (c.country || '').toLowerCase().includes(q) ||
+      derivedSign.includes(q) ||
       (c.email || '').toLowerCase().includes(q) ||
       c.tags.some((t) => t.toLowerCase().includes(q));
     const matchTag = activeTag === 'all' || c.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase());
@@ -607,6 +686,8 @@ export default function ClientesPage() {
       phone: form.phone.trim(),
       email: form.email.trim(),
       birthdate: form.birthdate || '',
+      country: form.country.trim() || undefined,
+      zodiacSign: form.zodiacSign.trim() || getZodiacSignFromDate(form.birthdate || '') || undefined,
       tags,
       totalVisits: editingClient?.totalVisits ?? 1,
       preexistingConditions: form.preexistingConditions,
@@ -662,11 +743,11 @@ export default function ClientesPage() {
       {/* Header */}
       <div className="flex items-center justify-between pt-2">
         <div>
-          <h1 className="font-serif text-2xl font-bold text-primary tracking-tight">Directorio de Pacientes</h1>
+          <h1 className="font-serif text-2xl font-bold text-primary tracking-tight">Clientes</h1>
           <p className="text-xs text-on-surface-variant mt-0.5">
             {isLoading
               ? 'Conectando con base de datos...'
-              : `${clients.length} ficha${clients.length !== 1 ? 's' : ''} clínica${clients.length !== 1 ? 's' : ''} registrada${clients.length !== 1 ? 's' : ''}`}
+              : `${clients.length} cliente${clients.length !== 1 ? 's' : ''} registrado${clients.length !== 1 ? 's' : ''}`}
           </p>
         </div>
         <button
@@ -683,7 +764,7 @@ export default function ClientesPage() {
         <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>
         <input
           type="text"
-          placeholder="Buscar por nombre, teléfono, DNI o condición..."
+          placeholder="Buscar por nombre, teléfono, país o signo zodiacal..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-10 py-3 rounded-2xl bg-surface-container-lowest border border-surface-container-high text-xs font-semibold text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-xs"
@@ -702,8 +783,8 @@ export default function ClientesPage() {
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold text-on-surface-variant">
           {filtered.length === clients.length
-            ? `${clients.length} paciente${clients.length !== 1 ? 's' : ''}`
-            : `${filtered.length} de ${clients.length} pacientes`}
+            ? `${clients.length} cliente${clients.length !== 1 ? 's' : ''}`
+            : `${filtered.length} de ${clients.length} clientes`}
         </span>
         <div className="inline-flex bg-surface-container p-0.5 rounded-xl border border-surface-container-high">
           <button
@@ -831,11 +912,21 @@ export default function ClientesPage() {
                       <span className="material-symbols-outlined text-[14px] text-secondary">phone</span>
                       <span>{client.phone || '—'}</span>
                     </p>
-                    {client.email && (
-                      <p className="text-xs text-on-surface-variant flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px] text-outline">badge</span>
-                        <span className="truncate">DNI: {client.email}</span>
-                      </p>
+                    {(client.country || client.zodiacSign || getZodiacSignFromDate(client.birthdate || '')) && (
+                      <div className="flex items-center flex-wrap gap-1.5 mt-1">
+                        {client.country && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant">
+                            <span className="material-symbols-outlined text-[12px] text-secondary">public</span>
+                            {client.country}
+                          </span>
+                        )}
+                        {(client.zodiacSign || getZodiacSignFromDate(client.birthdate || '')) && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed border border-secondary/20">
+                            <span className="material-symbols-outlined text-[12px] text-primary">auto_awesome</span>
+                            {client.zodiacSign || getZodiacSignFromDate(client.birthdate || '')}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </Link>

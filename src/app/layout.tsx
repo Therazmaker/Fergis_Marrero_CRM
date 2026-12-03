@@ -4,8 +4,8 @@ import { AuthProvider } from '@/context/AuthContext';
 import AuthGate from '@/components/AuthGate';
 
 export const metadata: Metadata = {
-  title: 'Fergis Marrero — Astrología & Tarot CRM',
-  description: 'CRM de Astrología y Tarot para gestión de consultas, clientes, agenda y finanzas de Fergis Marrero',
+  title: 'Fergis Marrero — Espiritualidad CRM',
+  description: 'CRM de Espiritualidad, Astrología y Tarot para gestión de consultas, clientes, agenda y caja de Fergis Marrero',
   manifest: '/manifest.json',
   other: { 'mobile-web-app-capable': 'yes' },
   icons: { icon: '/brand/logo.svg', apple: '/brand/logo.svg' },

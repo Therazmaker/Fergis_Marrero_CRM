@@ -14,16 +14,19 @@ export interface CashReconciliationReportInput {
 }
 
 const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  efectivo: 'Efectivo',
   yape_plin: 'Yape / Plin',
-  tarjeta: 'Tarjeta / POS',
   transferencia: 'Transferencia Bancaria',
+  paypal: 'PayPal',
+  ligo: 'Ligo',
+  efectivo: 'Efectivo',
+  tarjeta: 'Tarjeta / POS',
 };
 
 const EXPENSE_CATEGORY_LABELS: Record<Expense['category'], string> = {
-  insumos: 'Insumos Clínicos & Descartables',
-  alquiler: 'Alquiler & Local',
-  servicios: 'Servicios (Luz, Agua, Internet)',
+  comisiones: 'Comisión PayPal / Ligo',
+  servicios: 'Servicios (Internet, Zoom, Apps)',
+  insumos: 'Materiales (Tarot, Velas, Insumos)',
+  alquiler: 'Espacio / Estudio',
   personal: 'Honorarios / Personal',
   otros: 'Otros Gastos',
 };

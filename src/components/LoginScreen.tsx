@@ -44,7 +44,7 @@ export default function LoginScreen() {
           </div>
           <div>
             <span className="text-xs uppercase tracking-widest text-secondary font-bold font-sans">
-              Astrología &amp; Tarot
+              Espiritualidad
             </span>
           </div>
           <p className="text-xs text-on-surface-variant max-w-xs mx-auto pt-1">

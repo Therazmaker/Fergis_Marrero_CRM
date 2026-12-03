@@ -7,11 +7,21 @@ import { getLocalDateStr } from '@/lib/dateUtils';
 import { getPrimaryMethod } from '@/lib/payments';
 
 const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; icon: string }[] = [
-  { label: 'Efectivo', value: 'efectivo', icon: 'payments' },
   { label: 'Yape / Plin', value: 'yape_plin', icon: 'qr_code_2' },
-  { label: 'Tarjeta / POS', value: 'tarjeta', icon: 'credit_card' },
   { label: 'Transferencia', value: 'transferencia', icon: 'account_balance' },
+  { label: 'PayPal', value: 'paypal', icon: 'public' },
+  { label: 'Ligo', value: 'ligo', icon: 'account_balance_wallet' },
+  { label: 'Efectivo', value: 'efectivo', icon: 'payments' },
 ];
+
+const EMPTY_SPLITS: Record<PaymentMethod, string> = {
+  yape_plin: '',
+  transferencia: '',
+  paypal: '',
+  ligo: '',
+  efectivo: '',
+  tarjeta: '',
+};
 
 interface FinalizeSessionModalProps {
   appointment: Appointment | null;
@@ -30,17 +40,13 @@ export default function FinalizeSessionModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [sessionNotes, setSessionNotes] = useState('');
   const [sessionProcedure, setSessionProcedure] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('efectivo');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('yape_plin');
   // Pago mixto: el cliente paga una parte con un método y otra parte con otro
   const [isSplitPayment, setIsSplitPayment] = useState(false);
-  const [splitAmounts, setSplitAmounts] = useState<Record<PaymentMethod, string>>({
-    efectivo: '',
-    yape_plin: '',
-    tarjeta: '',
-    transferencia: '',
-  });
+  const [splitAmounts, setSplitAmounts] = useState<Record<PaymentMethod, string>>({ ...EMPTY_SPLITS });
   const [servicePriceInput, setServicePriceInput] = useState<string>('');
   const [tipAmountInput, setTipAmountInput] = useState<string>('');
+  const [commissionInput, setCommissionInput] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
 
   // Quick product creation inline
@@ -56,19 +62,20 @@ export default function FinalizeSessionModal({
       setSearchQuery('');
       setSessionNotes(appointment.notes || '');
       setSessionProcedure(appointment.procedure || '');
-      setPaymentMethod(appointment.paymentMethod || 'efectivo');
+      setPaymentMethod(appointment.paymentMethod || 'yape_plin');
       setTipAmountInput(appointment.tipAmount && appointment.tipAmount > 0 ? String(appointment.tipAmount) : '');
+      setCommissionInput(appointment.commissionFee && appointment.commissionFee > 0 ? String(appointment.commissionFee) : '');
       const prevSplits = (appointment.payments || []).filter((p) => Number(p.amount) > 0);
       if (prevSplits.length > 1) {
         setIsSplitPayment(true);
-        const next: Record<PaymentMethod, string> = { efectivo: '', yape_plin: '', tarjeta: '', transferencia: '' };
+        const next: Record<PaymentMethod, string> = { ...EMPTY_SPLITS };
         prevSplits.forEach((p) => {
           next[p.method] = String(p.amount);
         });
         setSplitAmounts(next);
       } else {
         setIsSplitPayment(false);
-        setSplitAmounts({ efectivo: '', yape_plin: '', tarjeta: '', transferencia: '' });
+        setSplitAmounts({ ...EMPTY_SPLITS });
       }
       setShowQuickCreate(false);
       dbService.getInventory().then(setInventory);
@@ -218,7 +225,9 @@ export default function FinalizeSessionModal({
       }
     }
 
-    // 2. Actualizar cita como completada con el desglose de productos, propinas, medio de pago, observaciones y procedimiento
+    // 2. Actualizar cita como completada con el desglose de cobro, comisión PayPal/Ligo y notas
+    const commissionFee = Math.max(0, Number(commissionInput) || 0);
+    const primaryMethod = getPrimaryMethod(payments, paymentMethod);
     const updates: Partial<Appointment> = {
       status: 'completado',
       servicePrice: baseServicePrice,
@@ -226,14 +235,28 @@ export default function FinalizeSessionModal({
       productsTotal: prodSum,
       price: totalPrice,
       tipAmount: tipAmount > 0 ? tipAmount : undefined,
-      tipPaymentMethod: tipAmount > 0 ? getPrimaryMethod(payments, paymentMethod) : undefined,
-      paymentMethod: getPrimaryMethod(payments, paymentMethod),
+      tipPaymentMethod: tipAmount > 0 ? primaryMethod : undefined,
+      commissionFee: commissionFee > 0 ? commissionFee : undefined,
+      paymentMethod: primaryMethod,
       payments,
       notes: sessionNotes.trim() || undefined,
       procedure: sessionProcedure.trim() || undefined,
     };
 
     await dbService.updateAppointment(appointment.id, updates);
+
+    // 2b. Si se registró comisión de PayPal / Ligo, apuntarla automáticamente en Caja como egreso de comisiones
+    if (commissionFee > 0 && !(appointment.commissionFee && appointment.commissionFee > 0)) {
+      const channelLabel = primaryMethod === 'ligo' ? 'Ligo' : primaryMethod === 'paypal' ? 'PayPal' : 'PayPal / Ligo';
+      await dbService.createExpense({
+        description: `Comisión ${channelLabel} — ${appointment.clientName} (${appointment.serviceName})`,
+        amount: commissionFee,
+        category: 'comisiones',
+        date: appointment.date || getLocalDateStr(),
+        paymentMethod: primaryMethod,
+        notes: 'Registrada al finalizar sesión',
+      });
+    }
 
     // 3. Actualizar fecha de última visita y contador del paciente en su perfil
     if (appointment.clientId) {
@@ -538,12 +561,9 @@ export default function FinalizeSessionModal({
                       if (next) {
                         // Precarga el saldo restante en el método seleccionado
                         setSplitAmounts({
-                          efectivo: '',
-                          yape_plin: '',
-                          tarjeta: '',
-                          transferencia: '',
+                          ...EMPTY_SPLITS,
                           [paymentMethod]: amountDue > 0 ? String(amountDue) : '',
-                        } as Record<PaymentMethod, string>);
+                        });
                       }
                       return next;
                     });
@@ -561,7 +581,7 @@ export default function FinalizeSessionModal({
               </div>
 
               {!isSplitPayment ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                   {PAYMENT_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
@@ -656,6 +676,32 @@ export default function FinalizeSessionModal({
               )}
             </div>
           )}
+        </div>
+
+        {/* Comisión PayPal / Ligo (opcional) */}
+        <div className="p-3 rounded-2xl bg-secondary-fixed/50 border border-secondary/25 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-bold text-on-secondary-fixed flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-primary">percent</span>
+              <span>Comisión PayPal / Ligo (opcional)</span>
+            </label>
+            <div className="relative flex items-center">
+              <span className="absolute left-2.5 text-xs font-bold text-outline">S/</span>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                inputMode="decimal"
+                placeholder="0.00"
+                value={commissionInput}
+                onChange={(e) => setCommissionInput(e.target.value)}
+                className="w-24 pl-7 pr-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-surface-container-high text-xs font-bold text-primary text-right focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+          <p className="text-[11px] text-on-surface-variant leading-snug">
+            Si PayPal o Ligo te descontó comisión, anótala aquí y se registrará automáticamente como egreso en Caja.
+          </p>
         </div>
 
         {/* Confirmar Finalización */}

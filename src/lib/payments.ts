@@ -7,10 +7,11 @@ export const PAYMENT_METHOD_OPTIONS: {
   icon: string;
   badgeClass: string;
 }[] = [
-  { value: 'efectivo', label: 'Efectivo', shortLabel: 'Efectivo', icon: 'payments', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   { value: 'yape_plin', label: 'Yape / Plin', shortLabel: 'Yape/Plin', icon: 'qr_code_2', badgeClass: 'bg-violet-50 text-violet-800 border-violet-200' },
-  { value: 'tarjeta', label: 'Tarjeta / POS', shortLabel: 'Tarjeta', icon: 'credit_card', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
   { value: 'transferencia', label: 'Transferencia', shortLabel: 'Transf.', icon: 'account_balance', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { value: 'paypal', label: 'PayPal', shortLabel: 'PayPal', icon: 'public', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  { value: 'ligo', label: 'Ligo', shortLabel: 'Ligo', icon: 'account_balance_wallet', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' },
+  { value: 'efectivo', label: 'Efectivo', shortLabel: 'Efectivo', icon: 'payments', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
 ];
 
 export function getPaymentOption(method: PaymentMethod) {
@@ -34,7 +35,7 @@ export function getAptPayments(
     return [{ method: apt.depositPaymentMethod || 'yape_plin', amount: Number(apt.depositAmount) }];
   }
   const total = (Number(apt.price) || 0) + (Number(apt.tipAmount) || 0);
-  return [{ method: apt.paymentMethod || 'efectivo', amount: total }];
+  return [{ method: apt.paymentMethod || 'yape_plin', amount: total }];
 }
 
 /** Monto pagado con un método concreto en una cita (considera pagos mixtos, adelantos y propinas). */
@@ -53,7 +54,7 @@ export function isMixedPayment(apt: Pick<Appointment, 'payments'>): boolean {
 }
 
 /** Método principal (el de mayor monto), útil para compatibilidad con paymentMethod. */
-export function getPrimaryMethod(payments: PaymentSplit[], fallback: PaymentMethod = 'efectivo'): PaymentMethod {
+export function getPrimaryMethod(payments: PaymentSplit[], fallback: PaymentMethod = 'yape_plin'): PaymentMethod {
   if (!payments.length) return fallback;
   return [...payments].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0].method;
 }

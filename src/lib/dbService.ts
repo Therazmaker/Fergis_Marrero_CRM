@@ -457,6 +457,8 @@ export const dbService = {
     if (updates.lastVisit !== undefined)               payload.last_visit = updates.lastVisit || null;
     if (
       updates.notes !== undefined ||
+      updates.country !== undefined ||
+      updates.zodiacSign !== undefined ||
       updates.reminderDate !== undefined ||
       updates.reminderMessage !== undefined ||
       updates.preexistingConditions !== undefined ||
@@ -469,6 +471,8 @@ export const dbService = {
         updatedLocal ||
         ({
           notes: updates.notes,
+          country: updates.country,
+          zodiacSign: updates.zodiacSign,
           reminderDate: updates.reminderDate,
           reminderMessage: updates.reminderMessage,
           preexistingConditions: updates.preexistingConditions,
@@ -1469,6 +1473,8 @@ function parseMetaFromNotes<T>(rawNotes?: string | null): { cleanNotes?: string;
 function encodeClientNotes(c: Partial<Client>): string | null {
   const { cleanNotes } = parseMetaFromNotes(c.notes);
   const meta: Record<string, unknown> = {};
+  if (c.country && c.country.trim()) meta.country = c.country.trim();
+  if (c.zodiacSign && c.zodiacSign.trim()) meta.zodiacSign = c.zodiacSign.trim();
   if (c.reminderDate) meta.reminderDate = c.reminderDate;
   if (c.reminderMessage) meta.reminderMessage = c.reminderMessage;
   if (c.preexistingConditions && c.preexistingConditions.length > 0) {
@@ -1513,6 +1519,9 @@ function encodeAptNotes(a: Partial<Appointment>): string | null {
     meta.tipAmount = Number(a.tipAmount) || 0;
     if (a.tipPaymentMethod) meta.tipPaymentMethod = a.tipPaymentMethod;
   }
+  if (a.commissionFee !== undefined && Number(a.commissionFee) > 0) {
+    meta.commissionFee = Number(a.commissionFee);
+  }
   const hasMeta = Object.keys(meta).length > 0;
   if (!cleanNotes && !hasMeta) return null;
   return `${cleanNotes || ''}${hasMeta ? `${META_MARKER}${JSON.stringify(meta)}${META_END}` : ''}`;
@@ -1523,6 +1532,8 @@ function encodeAptNotes(a: Partial<Appointment>): string | null {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapClient(c: any): Client {
   const { cleanNotes, meta } = parseMetaFromNotes<{
+    country?: string;
+    zodiacSign?: string;
     reminderDate?: string;
     reminderMessage?: string;
     preexistingConditions?: string[];
@@ -1534,6 +1545,8 @@ function mapClient(c: any): Client {
   return {
     id: c.id, name: c.name, phone: c.phone || '', email: c.email || '',
     birthdate: c.birthdate || '', avatarUrl: c.avatar_url || undefined,
+    country: meta.country,
+    zodiacSign: meta.zodiacSign,
     tags: c.tags || [], totalVisits: c.total_visits || 1,
     lastVisit: c.last_visit, notes: cleanNotes,
     reminderDate: meta.reminderDate,
@@ -1568,6 +1581,7 @@ function mapAppointment(a: any): Appointment {
     fergisMassage?: Appointment['fergisMassage'];
     tipAmount?: number;
     tipPaymentMethod?: Appointment['tipPaymentMethod'];
+    commissionFee?: number;
   }>(a.notes);
 
   const rawDiscipline = a.discipline;
@@ -1605,7 +1619,8 @@ function mapAppointment(a: any): Appointment {
     paymentMethod: meta.paymentMethod || 'efectivo',
     payments,
     tipAmount,
-    tipPaymentMethod: tipAmount ? meta.tipPaymentMethod || meta.paymentMethod || 'efectivo' : undefined,
+    tipPaymentMethod: tipAmount ? meta.tipPaymentMethod || meta.paymentMethod || 'yape_plin' : undefined,
+    commissionFee: meta.commissionFee,
     blockColor: meta.blockColor,
     customTag: meta.customTag,
     tagColor: meta.tagColor,

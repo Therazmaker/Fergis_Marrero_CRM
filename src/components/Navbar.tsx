@@ -72,7 +72,7 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
     };
   }, [refreshQueueCount, triggerSync]);
 
-  const displayName = user?.user_metadata?.full_name || user?.email || 'Usuario';
+  const displayName = user?.user_metadata?.full_name || 'Fergis';
   const initials = displayName
     .split(' ')
     .filter(Boolean)
@@ -109,7 +109,7 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
               Fergis Marrero
             </span>
             <span className="hidden sm:inline text-[11px] uppercase tracking-widest text-secondary font-semibold font-sans">
-              Astrología &amp; Tarot
+              Espiritualidad
             </span>
           </Link>
 
@@ -186,15 +186,10 @@ export default function Navbar({ title, showBack = false }: NavbarProps) {
             </Link>
           )}
 
-          {/* Badge de Rol */}
-          <span className={`hidden sm:inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${currentRole.color}`}>
-            {currentRole.label}
-          </span>
-
           {/* Avatar con monograma e identidad real */}
           <div className="relative group flex items-center pl-1">
             <button
-              title={`${displayName} (${currentRole.label}) — Cerrar Sesión`}
+              title={`${displayName} — Cerrar Sesión`}
               onClick={signOut}
               className="flex items-center gap-2 rounded-full hover:bg-surface-container-high/60 px-2 py-1 transition-colors border border-surface-container-high"
               type="button"

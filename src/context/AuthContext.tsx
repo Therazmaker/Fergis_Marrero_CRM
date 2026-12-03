@@ -30,13 +30,13 @@ export const useAuth = () => useContext(AuthContext);
 const VALID_ROLES: UserRole[] = ['admin', 'recepcion', 'terapeuta'];
 
 /**
- * El rol sale de `app_metadata.role`, que SOLO puede modificar el servidor con la
- * service role key (el usuario no puede editarlo). Si no tiene rol asignado, se
- * le da el de menor privilegio (recepción) hasta que un admin le asigne uno.
+ * CRM personal de Fergis Marrero: por defecto toda cuenta autenticada tiene rol 'admin'
+ * para acceder a Caja/Contabilidad y configuración completa, salvo que se asigne otro rol explícito.
  */
 function resolveRole(user: User | null): UserRole {
+  if (!user) return 'admin';
   const r = user?.app_metadata?.role as UserRole | undefined;
-  return r && VALID_ROLES.includes(r) ? r : 'recepcion';
+  return r && VALID_ROLES.includes(r) ? r : 'admin';
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

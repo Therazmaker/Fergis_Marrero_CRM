@@ -1,6 +1,6 @@
 export type UserRole = 'admin' | 'recepcion' | 'terapeuta';
 
-export type PaymentMethod = 'efectivo' | 'yape_plin' | 'transferencia' | 'tarjeta';
+export type PaymentMethod = 'yape_plin' | 'transferencia' | 'paypal' | 'ligo' | 'efectivo' | 'tarjeta';
 
 export interface PaymentSplit {
   method: PaymentMethod;
@@ -11,7 +11,7 @@ export interface Expense {
   id: string;
   description: string;
   amount: number;
-  category: 'insumos' | 'alquiler' | 'servicios' | 'personal' | 'otros';
+  category: 'comisiones' | 'insumos' | 'alquiler' | 'servicios' | 'personal' | 'otros';
   date: string;
   paymentMethod: PaymentMethod;
   notes?: string;
@@ -44,6 +44,8 @@ export interface Client {
   phone: string;
   email: string;
   birthdate: string;
+  country?: string;
+  zodiacSign?: string;
   tags: string[];
   totalVisits: number;
   lastVisit?: string;
@@ -79,9 +81,10 @@ export interface Appointment {
   servicePrice?: number; // Precio base del servicio
   soldProducts?: SoldProductItem[];
   productsTotal?: number;
-  // Propina voluntaria para el especialista
-  tipAmount?: number; // Monto voluntario de propina dejado por el cliente
-  tipPaymentMethod?: PaymentMethod; // Medio de pago con el que se entregó la propina
+  // Propina voluntaria y comisión PayPal / Ligo
+  tipAmount?: number;
+  tipPaymentMethod?: PaymentMethod;
+  commissionFee?: number; // Comisión cobrada por PayPal / Ligo en esta sesión
   // Adelanto / Depósito de reserva
   depositAmount?: number; // Monto cobrado como adelanto (ej. S/ 30.00)
   depositPaymentMethod?: PaymentMethod; // Medio del adelanto ('yape_plin' | 'efectivo' | 'tarjeta' | 'transferencia')
