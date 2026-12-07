@@ -457,6 +457,7 @@ export const dbService = {
     if (updates.lastVisit !== undefined)               payload.last_visit = updates.lastVisit || null;
     if (
       updates.notes !== undefined ||
+      updates.birthTime !== undefined ||
       updates.country !== undefined ||
       updates.zodiacSign !== undefined ||
       updates.reminderDate !== undefined ||
@@ -471,6 +472,7 @@ export const dbService = {
         updatedLocal ||
         ({
           notes: updates.notes,
+          birthTime: updates.birthTime,
           country: updates.country,
           zodiacSign: updates.zodiacSign,
           reminderDate: updates.reminderDate,
@@ -1490,6 +1492,7 @@ function encodeServiceDesc(description?: string, priceUsd?: number): string | nu
 function encodeClientNotes(c: Partial<Client>): string | null {
   const { cleanNotes } = parseMetaFromNotes(c.notes);
   const meta: Record<string, unknown> = {};
+  if (c.birthTime && c.birthTime.trim()) meta.birthTime = c.birthTime.trim();
   if (c.country && c.country.trim()) meta.country = c.country.trim();
   if (c.zodiacSign && c.zodiacSign.trim()) meta.zodiacSign = c.zodiacSign.trim();
   if (c.reminderDate) meta.reminderDate = c.reminderDate;
@@ -1549,6 +1552,7 @@ function encodeAptNotes(a: Partial<Appointment>): string | null {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapClient(c: any): Client {
   const { cleanNotes, meta } = parseMetaFromNotes<{
+    birthTime?: string;
     country?: string;
     zodiacSign?: string;
     reminderDate?: string;
@@ -1562,6 +1566,7 @@ function mapClient(c: any): Client {
   return {
     id: c.id, name: c.name, phone: c.phone || '', email: c.email || '',
     birthdate: c.birthdate || '', avatarUrl: c.avatar_url || undefined,
+    birthTime: meta.birthTime,
     country: meta.country,
     zodiacSign: meta.zodiacSign,
     tags: c.tags || [], totalVisits: c.total_visits || 1,

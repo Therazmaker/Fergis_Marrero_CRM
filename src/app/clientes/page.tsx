@@ -104,6 +104,7 @@ const EMPTY_FORM = {
   phone: '',
   email: '',
   birthdate: '',
+  birthTime: '',
   country: '',
   zodiacSign: '',
   condition: '',
@@ -192,6 +193,7 @@ function ClientFormModal({
           phone: initial.phone,
           email: initial.email,
           birthdate: initial.birthdate || '',
+          birthTime: initial.birthTime || '',
           country: initial.country || '',
           zodiacSign: initial.zodiacSign || getZodiacSignFromDate(initial.birthdate || ''),
           condition: initial.tags
@@ -292,34 +294,20 @@ function ClientFormModal({
             />
           </div>
 
-          {/* Teléfono + DNI */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs font-bold text-on-surface-variant block mb-1">Teléfono</label>
-              <input
-                type="tel"
-                placeholder="+51 900 000 000"
-                value={form.phone}
-                onChange={(e) => set('phone', e.target.value)}
-                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-on-surface-variant block mb-1">DNI</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="Ej. 74859612"
-                value={form.email}
-                onChange={(e) => set('email', e.target.value)}
-                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
+          {/* Teléfono */}
+          <div>
+            <label className="text-xs font-bold text-on-surface-variant block mb-1">Teléfono</label>
+            <input
+              type="tel"
+              placeholder="+51 900 000 000"
+              value={form.phone}
+              onChange={(e) => set('phone', e.target.value)}
+              className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+            />
           </div>
 
-          {/* Fecha de Nacimiento, País y Signo Zodiacal */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {/* Fecha y Hora de Nacimiento */}
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="text-xs font-bold text-on-surface-variant block mb-1">Fecha de Nacimiento</label>
               <input
@@ -337,6 +325,19 @@ function ClientFormModal({
                 className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
+            <div>
+              <label className="text-xs font-bold text-on-surface-variant block mb-1">Hora de Nacimiento</label>
+              <input
+                type="time"
+                value={form.birthTime}
+                onChange={(e) => set('birthTime', e.target.value)}
+                className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          {/* País y Signo Zodiacal */}
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="text-xs font-bold text-on-surface-variant block mb-1">País</label>
               <input
@@ -364,10 +365,10 @@ function ClientFormModal({
             </div>
           </div>
 
-          {/* Condición / Tags */}
+          {/* Etiquetas */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-on-surface-variant">Condición / Etiquetas Clínicas</label>
+              <label className="text-xs font-bold text-on-surface-variant">Etiquetas</label>
               <button
                 type="button"
                 onClick={() => setShowNewTagInput((prev) => !prev)}
@@ -380,7 +381,7 @@ function ClientFormModal({
 
             <input
               type="text"
-              placeholder="Ej. Onicocriptosis, Alergia al látex..."
+              placeholder="Ej. Carta Natal, Tarot, Recurrente..."
               value={form.condition}
               onChange={(e) => set('condition', e.target.value)}
               className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
@@ -391,7 +392,7 @@ function ClientFormModal({
               <div className="mt-2 p-2 rounded-xl bg-surface-container border border-surface-container-high flex items-center gap-1.5">
                 <input
                   type="text"
-                  placeholder="Nueva etiqueta (ej. Manicura)..."
+                  placeholder="Nueva etiqueta (ej. Revolución Solar)..."
                   value={newTagInput}
                   onChange={(e) => setNewTagInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -439,95 +440,17 @@ function ClientFormModal({
             </div>
           </div>
 
-          {/* Antecedentes Médicos, Enfermedades Preexistentes y Medicamentos */}
-          <div className="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-3">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[17px] text-error">medical_information</span>
-              <span className="text-xs font-bold text-primary uppercase tracking-wider">
-                Antecedentes Médicos & Medicación
-              </span>
-            </div>
-
-            {/* Casillas rápidas de enfermedades preexistentes */}
-            <div>
-              <label className="text-[11px] font-bold text-on-surface-variant block mb-1.5">
-                Enfermedades Preexistentes (toca las que apliquen)
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {COMMON_PREEXISTING.map((cond) => {
-                  const active = form.preexistingConditions.includes(cond);
-                  return (
-                    <button
-                      key={cond}
-                      type="button"
-                      onClick={() => togglePreexisting(cond)}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 border ${
-                        active
-                          ? 'bg-error text-white border-error shadow-2xs'
-                          : 'bg-surface-container-lowest text-on-surface-variant border-surface-container-high hover:border-error/40 hover:text-error'
-                      }`}
-                    >
-                      <span>{active ? '✓' : '+'}</span>
-                      <span>{cond}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Otras enfermedades preexistentes o antecedentes */}
-            <div>
-              <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
-                Otras enfermedades preexistentes / Antecedentes (alergias, cirugías...)
-              </label>
-              <input
-                type="text"
-                placeholder="Ej. Hipotiroidismo, alergia al yodo, cirugía de rodilla..."
-                value={form.medicalHistory}
-                onChange={(e) => set('medicalHistory', e.target.value)}
-                className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-
-            {/* Medicamentos actuales */}
-            <div>
-              <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
-                ¿Toma algún medicamento actualmente?
-              </label>
-              <input
-                type="text"
-                placeholder="Ej. Metformina, Losartán, Aspirina (o dejar vacío si ninguno)"
-                value={form.currentMedications}
-                onChange={(e) => set('currentMedications', e.target.value)}
-                className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-          </div>
-
           {/* Notas */}
           <div>
-            <label className="text-xs font-bold text-on-surface-variant block mb-1">Notas Clínicas / Observaciones</label>
+            <label className="text-xs font-bold text-on-surface-variant block mb-1">Notas / Observaciones</label>
             <textarea
-              rows={2}
-              placeholder="Observaciones, preferencias o indicaciones especiales..."
+              rows={3}
+              placeholder="Lugar de nacimiento, ascendente, temas de consulta u observaciones..."
               value={form.notes}
               onChange={(e) => set('notes', e.target.value)}
               className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-none"
             />
           </div>
-
-          {/* Alerta Médica en Agenda */}
-          <label className="flex items-center gap-2.5 p-3 rounded-xl bg-error-container/20 border border-error/20 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.isDiabetic || form.preexistingConditions.length > 0}
-              onChange={(e) => set('isDiabetic', e.target.checked)}
-              className="w-4 h-4 rounded text-error focus:ring-error"
-            />
-            <span className="text-xs font-bold text-error">
-              Activar alerta médica visible en la Agenda (recomendado si tiene diabetes o preexistencias)
-            </span>
-          </label>
 
           {/* Submit */}
           <button
@@ -686,6 +609,7 @@ export default function ClientesPage() {
       phone: form.phone.trim(),
       email: form.email.trim(),
       birthdate: form.birthdate || '',
+      birthTime: form.birthTime.trim() || undefined,
       country: form.country.trim() || undefined,
       zodiacSign: form.zodiacSign.trim() || getZodiacSignFromDate(form.birthdate || '') || undefined,
       tags,
@@ -912,7 +836,7 @@ export default function ClientesPage() {
                       <span className="material-symbols-outlined text-[14px] text-secondary">phone</span>
                       <span>{client.phone || '—'}</span>
                     </p>
-                    {(client.country || client.zodiacSign || getZodiacSignFromDate(client.birthdate || '')) && (
+                    {(client.country || client.zodiacSign || client.birthTime || getZodiacSignFromDate(client.birthdate || '')) && (
                       <div className="flex items-center flex-wrap gap-1.5 mt-1">
                         {client.country && (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant">
@@ -924,6 +848,12 @@ export default function ClientesPage() {
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed border border-secondary/20">
                             <span className="material-symbols-outlined text-[12px] text-primary">auto_awesome</span>
                             {client.zodiacSign || getZodiacSignFromDate(client.birthdate || '')}
+                          </span>
+                        )}
+                        {client.birthTime && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-fixed/60 text-primary">
+                            <span className="material-symbols-outlined text-[12px]">schedule</span>
+                            {client.birthTime}
                           </span>
                         )}
                       </div>

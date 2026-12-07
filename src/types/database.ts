@@ -44,6 +44,7 @@ export interface Client {
   phone: string;
   email: string;
   birthdate: string;
+  birthTime?: string; // Hora de nacimiento (HH:MM) para Carta Natal
   country?: string;
   zodiacSign?: string;
   tags: string[];
