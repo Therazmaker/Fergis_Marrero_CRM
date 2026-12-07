@@ -62,3 +62,19 @@ export function formatUsd(usdAmount: number): string {
   const n = Number(usdAmount) || 0;
   return Number.isInteger(n) ? `$${n} USD` : `$${n.toFixed(2)} USD`;
 }
+
+/**
+ * Devuelve el precio en USD de un servicio:
+ * - Si el usuario ingresó un precio manual (`priceUsd > 0`), ese manda.
+ * - Si no, calcula automáticamente desde soles + tipo de cambio + recargo.
+ */
+export function getServiceUsd(
+  service: { price: number; priceUsd?: number },
+  settings: CurrencySettings = DEFAULT_CURRENCY_SETTINGS
+): { usd: number; isManual: boolean } {
+  const manual = Number(service.priceUsd);
+  if (Number.isFinite(manual) && manual > 0) {
+    return { usd: manual, isManual: true };
+  }
+  return { usd: penToUsd(service.price, settings), isManual: false };
+}

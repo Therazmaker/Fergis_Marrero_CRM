@@ -957,16 +957,20 @@ export const dbService = {
           .select('*')
           .order('name', { ascending: true });
         if (!error && data && data.length > 0) {
-          const mapped: ServicePackage[] = data.map((s) => ({
-            id: s.id,
-            name: s.name,
-            category: s.category || 'podologia',
-            durationMinutes: s.duration_minutes || 45,
-            price: Number(s.price) || 0,
-            description: s.description || '',
-            sessionsIncluded: s.sessions_included || 1,
-            createdAt: s.created_at,
-          }));
+          const mapped: ServicePackage[] = data.map((s) => {
+            const { cleanNotes, meta } = parseMetaFromNotes<{ priceUsd?: number }>(s.description);
+            return {
+              id: s.id,
+              name: s.name,
+              category: s.category || 'astrologia',
+              durationMinutes: s.duration_minutes || 60,
+              price: Number(s.price) || 0,
+              priceUsd: meta.priceUsd && Number(meta.priceUsd) > 0 ? Number(meta.priceUsd) : undefined,
+              description: cleanNotes || '',
+              sessionsIncluded: s.sessions_included || 1,
+              createdAt: s.created_at,
+            };
+          });
           writeLocal('fergis_services', mapped);
           return mapped;
         }
@@ -990,13 +994,14 @@ export const dbService = {
     const current = readLocal<ServicePackage[]>('fergis_services', []);
     writeLocal('fergis_services', [newSrv, ...current]);
 
+    const encodedDesc = encodeServiceDesc(srv.description, srv.priceUsd);
     const row = {
       id,
       name: srv.name,
       category: srv.category,
       duration_minutes: srv.durationMinutes,
       price: srv.price,
-      description: srv.description || null,
+      description: encodedDesc,
       sessions_included: srv.sessionsIncluded || 1,
     };
 
@@ -1040,13 +1045,17 @@ export const dbService = {
     const current = readLocal<ServicePackage[]>('fergis_services', []);
     const updated = current.map((s) => (s.id === id ? { ...s, ...updates } : s));
     writeLocal('fergis_services', updated);
+    const merged = updated.find((s) => s.id === id);
 
     const payload = {
       name: updates.name,
       category: updates.category,
       duration_minutes: updates.durationMinutes,
       price: updates.price,
-      description: updates.description,
+      description: encodeServiceDesc(
+        updates.description !== undefined ? updates.description : merged?.description,
+        updates.priceUsd !== undefined ? updates.priceUsd : merged?.priceUsd
+      ),
     };
 
     if (isSupabaseConfigured()) {
@@ -1468,6 +1477,14 @@ function parseMetaFromNotes<T>(rawNotes?: string | null): { cleanNotes?: string;
   } catch {
     return { cleanNotes, meta: {} };
   }
+}
+
+function encodeServiceDesc(description?: string, priceUsd?: number): string | null {
+  const { cleanNotes } = parseMetaFromNotes(description);
+  const numUsd = Number(priceUsd);
+  const hasUsd = Number.isFinite(numUsd) && numUsd > 0;
+  if (!cleanNotes && !hasUsd) return null;
+  return `${cleanNotes || ''}${hasUsd ? `${META_MARKER}${JSON.stringify({ priceUsd: numUsd })}${META_END}` : ''}`;
 }
 
 function encodeClientNotes(c: Partial<Client>): string | null {

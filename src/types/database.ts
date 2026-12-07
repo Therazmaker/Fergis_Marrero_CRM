@@ -209,6 +209,7 @@ export interface ServicePackage {
   category: 'astrologia' | 'tarot' | 'otros' | 'paquete' | 'podologia' | 'masaje' | 'manicura';
   durationMinutes: number;
   price: number;
+  priceUsd?: number; // Precio manual en USD (si existe, manda sobre el cálculo automático)
   description: string;
   sessionsIncluded?: number;
   createdAt?: string;

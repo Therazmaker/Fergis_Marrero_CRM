@@ -8,6 +8,7 @@ import {
   CurrencySettings,
   DEFAULT_CURRENCY_SETTINGS,
   formatUsd,
+  getServiceUsd,
   loadCurrencySettings,
   penToUsd,
   saveCurrencySettings,
@@ -40,6 +41,7 @@ export default function ServiciosPage() {
   const [category, setCategory] = useState<ServicePackage['category']>('astrologia');
   const [duration, setDuration] = useState<string>('60');
   const [price, setPrice] = useState<string>('150');
+  const [priceUsd, setPriceUsd] = useState<string>('');
   const [description, setDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -94,6 +96,7 @@ export default function ServiciosPage() {
     setCategory('astrologia');
     setDuration('60');
     setPrice('150');
+    setPriceUsd('');
     setDescription('');
     setIsModalOpen(true);
   };
@@ -104,6 +107,7 @@ export default function ServiciosPage() {
     setCategory(srv.category);
     setDuration(String(srv.durationMinutes || ''));
     setPrice(String(srv.price ?? ''));
+    setPriceUsd(srv.priceUsd && srv.priceUsd > 0 ? String(srv.priceUsd) : '');
     setDescription(srv.description || '');
     setIsModalOpen(true);
   };
@@ -115,6 +119,7 @@ export default function ServiciosPage() {
 
     const parsedDuration = Math.max(5, Number(duration) || 60);
     const parsedPrice = Math.max(0, Number(price) || 0);
+    const parsedPriceUsd = priceUsd.trim() !== '' && Number(priceUsd) > 0 ? Number(priceUsd) : undefined;
 
     if (editingService) {
       await dbService.updateService(editingService.id, {
@@ -122,6 +127,7 @@ export default function ServiciosPage() {
         category,
         durationMinutes: parsedDuration,
         price: parsedPrice,
+        priceUsd: parsedPriceUsd,
         description: description.trim(),
       });
     } else {
@@ -130,6 +136,7 @@ export default function ServiciosPage() {
         category,
         durationMinutes: parsedDuration,
         price: parsedPrice,
+        priceUsd: parsedPriceUsd,
         description: description.trim(),
         sessionsIncluded: category === 'paquete' ? 3 : 1,
       });
@@ -368,12 +375,19 @@ export default function ServiciosPage() {
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-outline uppercase tracking-wider block font-bold">
-                    Tarifa Dólares
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-serif text-sm font-bold border border-secondary/20">
-                    {formatUsd(penToUsd(srv.price, currency))}
-                  </span>
+                  {(() => {
+                    const { usd, isManual } = getServiceUsd(srv, currency);
+                    return (
+                      <>
+                        <span className="text-[10px] text-outline uppercase tracking-wider block font-bold">
+                          Tarifa Dólares {isManual ? '· Manual' : '· Auto'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-serif text-sm font-bold border border-secondary/20">
+                          {formatUsd(usd)}
+                        </span>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -473,10 +487,46 @@ export default function ServiciosPage() {
                     }}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
-                  <span className="text-[11px] font-bold text-secondary mt-1 block">
-                    Equivalente: {formatUsd(penToUsd(Number(price) || 0, currency))} (incl. +${currency.usdFeeBuffer} cambio/comisión)
-                  </span>
                 </div>
+              </div>
+
+              {/* Precio USD manual (opcional — si queda vacío usa el cálculo automático) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-on-surface-variant">
+                    Precio en Dólares (USD) — opcional
+                  </label>
+                  {priceUsd.trim() !== '' && (
+                    <button
+                      type="button"
+                      onClick={() => setPriceUsd('')}
+                      className="text-[11px] font-bold text-primary hover:underline"
+                    >
+                      Usar cálculo automático
+                    </button>
+                  )}
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 text-xs font-bold text-outline">$</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder={`Auto: ${penToUsd(Number(price) || 0, currency)} (calculado según cambio)`}
+                    value={priceUsd}
+                    onChange={(e) => {
+                      const cleaned = e.target.value.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
+                      setPriceUsd(cleaned);
+                    }}
+                    className="w-full pl-7 pr-14 py-3 bg-surface-container-low border border-surface-container-high rounded-xl text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <span className="absolute right-3 text-[11px] font-bold text-outline">USD</span>
+                </div>
+                <span className="text-[11px] font-semibold text-secondary mt-1 block">
+                  {priceUsd.trim() !== '' && Number(priceUsd) > 0
+                    ? `Precio manual activo: ${formatUsd(Number(priceUsd))} (manda sobre el tipo de cambio)`
+                    : `Cálculo automático: ${formatUsd(penToUsd(Number(price) || 0, currency))} (incl. +$${currency.usdFeeBuffer} cambio/comisión)`}
+                </span>
               </div>
 
               <div>

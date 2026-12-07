@@ -7,7 +7,7 @@ import { dbService } from '@/lib/dbService';
 import { formatTime12, getTimeOptions12 } from '@/lib/timeUtils';
 import { getLocalDateStr } from '@/lib/dateUtils';
 import { PAYMENT_METHOD_OPTIONS } from '@/lib/payments';
-import { formatUsd, loadCurrencySettings, penToUsd } from '@/lib/currency';
+import { formatUsd, getServiceUsd, loadCurrencySettings, penToUsd } from '@/lib/currency';
 
 export const BLOCK_COLOR_PALETTE = [
   { id: '#8F263D', label: 'Rojo Cereza' },
@@ -443,7 +443,7 @@ export default function NewAppointmentModal({
                   <option value="">-- Seleccionar Servicio del Catálogo --</option>
                   {servicesList.map((s) => (
                     <option key={s.id} value={s.name}>
-                      {s.name} ({s.durationMinutes} min · S/ {s.price} / {formatUsd(penToUsd(s.price, loadCurrencySettings()))})
+                      {s.name} ({s.durationMinutes} min · S/ {s.price} / {formatUsd(getServiceUsd(s, loadCurrencySettings()).usd)})
                     </option>
                   ))}
                 </select>
