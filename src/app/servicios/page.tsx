@@ -27,6 +27,8 @@ export default function ServiciosPage() {
   const [isSeeding, setIsSeeding] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [currency, setCurrency] = useState<CurrencySettings>(DEFAULT_CURRENCY_SETTINGS);
+  const [exchangeRateInput, setExchangeRateInput] = useState<string>(String(DEFAULT_CURRENCY_SETTINGS.exchangeRate));
+  const [usdFeeInput, setUsdFeeInput] = useState<string>(String(DEFAULT_CURRENCY_SETTINGS.usdFeeBuffer));
   const [showCurrencyConfig, setShowCurrencyConfig] = useState(false);
 
   // Modal State
@@ -36,13 +38,16 @@ export default function ServiciosPage() {
   // Form State
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ServicePackage['category']>('astrologia');
-  const [duration, setDuration] = useState(60);
-  const [price, setPrice] = useState(150);
+  const [duration, setDuration] = useState<string>('60');
+  const [price, setPrice] = useState<string>('150');
   const [description, setDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    setCurrency(loadCurrencySettings());
+    const loaded = loadCurrencySettings();
+    setCurrency(loaded);
+    setExchangeRateInput(String(loaded.exchangeRate));
+    setUsdFeeInput(String(loaded.usdFeeBuffer));
     loadServices();
   }, []);
 
@@ -87,8 +92,8 @@ export default function ServiciosPage() {
     setEditingService(null);
     setName('');
     setCategory('astrologia');
-    setDuration(60);
-    setPrice(150);
+    setDuration('60');
+    setPrice('150');
     setDescription('');
     setIsModalOpen(true);
   };
@@ -97,8 +102,8 @@ export default function ServiciosPage() {
     setEditingService(srv);
     setName(srv.name);
     setCategory(srv.category);
-    setDuration(srv.durationMinutes);
-    setPrice(srv.price);
+    setDuration(String(srv.durationMinutes || ''));
+    setPrice(String(srv.price ?? ''));
     setDescription(srv.description || '');
     setIsModalOpen(true);
   };
@@ -108,20 +113,23 @@ export default function ServiciosPage() {
     if (!name.trim() || isSaving) return;
     setIsSaving(true);
 
+    const parsedDuration = Math.max(5, Number(duration) || 60);
+    const parsedPrice = Math.max(0, Number(price) || 0);
+
     if (editingService) {
       await dbService.updateService(editingService.id, {
         name: name.trim(),
         category,
-        durationMinutes: duration,
-        price,
+        durationMinutes: parsedDuration,
+        price: parsedPrice,
         description: description.trim(),
       });
     } else {
       await dbService.createService({
         name: name.trim(),
         category,
-        durationMinutes: duration,
-        price,
+        durationMinutes: parsedDuration,
+        price: parsedPrice,
         description: description.trim(),
         sessionsIncluded: category === 'paquete' ? 3 : 1,
       });
@@ -195,12 +203,15 @@ export default function ServiciosPage() {
                 Tipo de cambio (S/ por $1 USD)
               </label>
               <input
-                type="number"
-                step="0.01"
-                min="1"
-                value={currency.exchangeRate}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="3.75"
+                value={exchangeRateInput}
                 onChange={(e) => {
-                  const val = parseFloat(e.target.value);
+                  const cleaned = e.target.value.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
+                  setExchangeRateInput(cleaned);
+                  const val = parseFloat(cleaned);
                   if (Number.isFinite(val) && val > 0) {
                     updateCurrency({ ...currency, exchangeRate: val });
                   }
@@ -213,12 +224,15 @@ export default function ServiciosPage() {
                 Recargo comisión / cambio (+$ USD)
               </label>
               <input
-                type="number"
-                step="1"
-                min="0"
-                value={currency.usdFeeBuffer}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="5"
+                value={usdFeeInput}
                 onChange={(e) => {
-                  const val = parseFloat(e.target.value);
+                  const cleaned = e.target.value.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
+                  setUsdFeeInput(cleaned);
+                  const val = cleaned === '' ? 0 : parseFloat(cleaned);
                   if (Number.isFinite(val) && val >= 0) {
                     updateCurrency({ ...currency, usdFeeBuffer: val });
                   }
@@ -428,12 +442,16 @@ export default function ServiciosPage() {
                     Duración (minutos) *
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
                     required
-                    min={15}
-                    step={5}
+                    placeholder="60"
                     value={duration}
-                    onChange={(e) => setDuration(Number(e.target.value))}
+                    onChange={(e) => {
+                      const cleaned = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+                      setDuration(cleaned);
+                    }}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -443,27 +461,31 @@ export default function ServiciosPage() {
                     Precio (S/ PEN) *
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
                     required
-                    min={0}
-                    step="0.01"
+                    placeholder="120"
                     value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
+                    onChange={(e) => {
+                      const cleaned = e.target.value.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
+                      setPrice(cleaned);
+                    }}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   <span className="text-[11px] font-bold text-secondary mt-1 block">
-                    Equivalente: {formatUsd(penToUsd(price, currency))} (incl. +${currency.usdFeeBuffer} cambio/comisión)
+                    Equivalente: {formatUsd(penToUsd(Number(price) || 0, currency))} (incl. +${currency.usdFeeBuffer} cambio/comisión)
                   </span>
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-on-surface-variant block mb-1">
-                  Descripción del Tratamiento
+                  Descripción del Servicio
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Detalles del procedimiento, productos utilizados o indicaciones..."
+                  placeholder="Detalles de la consulta o sesión..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-none"
@@ -483,7 +505,7 @@ export default function ServiciosPage() {
                 ) : (
                   <>
                     <span className="material-symbols-outlined text-[16px]">save</span>
-                    <span>{editingService ? 'Guardar Cambios' : 'Guardar Tratamiento'}</span>
+                    <span>{editingService ? 'Guardar Cambios' : 'Guardar Servicio'}</span>
                   </>
                 )}
               </button>
