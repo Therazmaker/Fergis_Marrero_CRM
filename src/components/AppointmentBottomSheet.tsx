@@ -198,32 +198,17 @@ export default function AppointmentBottomSheet({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-surface-container-high">
-            <div className="p-2.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1">
-                OBSERVACIONES (Hallazgos)
-              </label>
-              <textarea
-                rows={3}
-                placeholder={'• Onicomicosis ambos 1er dedo\n• Helomas en 4to y 5to dedo...'}
-                value={liveObservations}
-                onChange={(e) => setLiveObservations(e.target.value)}
-                className="w-full bg-surface-container-low/60 border border-surface-container-high rounded-xl px-2.5 py-1.5 text-xs font-medium text-on-surface focus:outline-none focus:ring-1 focus:ring-primary resize-y"
-              />
-            </div>
-
-            <div className="p-2.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1">
-                PROCEDIMIENTO (Realizado / Recomendación)
-              </label>
-              <textarea
-                rows={3}
-                placeholder={'- Profilaxis\n- Se recomendó ortésicos\n- Des. calzado, ciclopirox...'}
-                value={liveProcedure}
-                onChange={(e) => setLiveProcedure(e.target.value)}
-                className="w-full bg-surface-container-low/60 border border-surface-container-high rounded-xl px-2.5 py-1.5 text-xs font-medium text-on-surface focus:outline-none focus:ring-1 focus:ring-primary resize-y"
-              />
-            </div>
+          <div className="p-3">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">
+              Notas de la Sesión (opcional)
+            </label>
+            <textarea
+              rows={3}
+              placeholder="Escribe libremente qué surgió en la sesión: energía, cartas, aspectos, temas o recomendaciones..."
+              value={liveObservations}
+              onChange={(e) => setLiveObservations(e.target.value)}
+              className="w-full bg-surface-container-low/60 border border-surface-container-high rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:outline-none focus:ring-1 focus:ring-primary resize-y"
+            />
           </div>
         </div>
 
@@ -394,11 +379,11 @@ export default function AppointmentBottomSheet({
             </Link>
 
             <Link
-              href={`/pacientes/${appointment.clientId}/${isPodology ? 'podologia' : 'masaje'}`}
+              href={`/pacientes/${appointment.clientId}/masaje`}
               className="w-full py-3 rounded-xl bg-primary text-white text-xs font-bold shadow-md hover:bg-primary-container active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-[18px]">clinical_notes</span>
-              <span>Ficha Clínica</span>
+              <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+              <span>Ficha Energética</span>
             </Link>
 
             {appointment.status !== 'completado' ? (

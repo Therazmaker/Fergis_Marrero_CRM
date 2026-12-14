@@ -342,97 +342,27 @@ export default function FinalizeSessionModal({
             </div>
           </div>
 
-          {/* Tabla Estilo Ficha Clínica Física: FECHA | OBSERVACIONES | PROCEDIMIENTO */}
-          <div className="rounded-xl border-2 border-on-surface/20 overflow-hidden bg-surface-container-lowest shadow-2xs">
-            <div className="grid grid-cols-1 sm:grid-cols-12 bg-surface-container-high/80 border-b-2 border-on-surface/20 text-[11px] font-extrabold uppercase tracking-wider text-on-surface text-center">
-              <div className="sm:col-span-2 py-2 px-2 border-b sm:border-b-0 sm:border-r border-on-surface/20 flex items-center justify-center">
-                FECHA
-              </div>
-              <div className="sm:col-span-5 py-2 px-3 border-b sm:border-b-0 sm:border-r border-on-surface/20 flex items-center justify-center">
-                OBSERVACIONES
-              </div>
-              <div className="sm:col-span-5 py-2 px-3 flex items-center justify-center">
-                PROCEDIMIENTO
-              </div>
+          {/* Notas libres de la sesión */}
+          <div className="rounded-xl border border-surface-container-high bg-surface-container-lowest p-3 space-y-1.5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
+                <span className="material-symbols-outlined text-[15px] text-primary">auto_awesome</span>
+                <span>Notas de la Sesión (opcional)</span>
+              </label>
+              <span className="font-mono text-[11px] font-bold text-outline">
+                {appointment.date
+                  ? appointment.date.split('-').reverse().join('/')
+                  : new Date().toLocaleDateString('es-PE')}{' '}
+                · {appointment.time}
+              </span>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-on-surface/20">
-              {/* Columna FECHA */}
-              <div className="sm:col-span-2 p-2.5 flex sm:flex-col items-center justify-center text-center bg-surface-container-low/40">
-                <span className="font-mono text-xs font-bold text-primary">
-                  {appointment.date
-                    ? appointment.date.split('-').reverse().join('/')
-                    : new Date().toLocaleDateString('es-PE')}
-                </span>
-                <span className="text-[10px] text-outline ml-2 sm:ml-0 sm:mt-1 font-semibold">
-                  {appointment.time}
-                </span>
-              </div>
-
-              {/* Columna OBSERVACIONES */}
-              <div className="sm:col-span-5 p-2.5 space-y-1.5">
-                <textarea
-                  rows={4}
-                  placeholder={'• Onicomicosis ambos 1er dedo\n• Helomas sobre los 4to y 5to dedo\n• Helomas en metatarso y talón.'}
-                  value={sessionNotes}
-                  onChange={(e) => setSessionNotes(e.target.value)}
-                  className="w-full bg-surface-container-lowest border border-surface-container-high rounded-lg p-2 text-xs font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-y leading-relaxed"
-                />
-                <div className="flex flex-wrap gap-1">
-                  {[
-                    '• Onicomicosis 1er dedo',
-                    '• Helomas en dedos/metatarso',
-                    '• Hiperqueratosis plantar',
-                    '• Onicocriptosis',
-                  ].map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() =>
-                        setSessionNotes((prev) =>
-                          prev.trim() ? `${prev.trim()}\n${tag}` : tag
-                        )
-                      }
-                      className="px-2 py-0.5 rounded bg-surface-container-high hover:bg-primary/15 text-[10px] font-semibold text-on-surface-variant hover:text-primary transition-colors"
-                    >
-                      + {tag.replace('• ', '')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Columna PROCEDIMIENTO */}
-              <div className="sm:col-span-5 p-2.5 space-y-1.5">
-                <textarea
-                  rows={4}
-                  placeholder={'- Profilaxis\n- Se le recomendó ortésicos\n- Des. calzado, antisudoral, ciclopirox'}
-                  value={sessionProcedure}
-                  onChange={(e) => setSessionProcedure(e.target.value)}
-                  className="w-full bg-surface-container-lowest border border-surface-container-high rounded-lg p-2 text-xs font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-y leading-relaxed"
-                />
-                <div className="flex flex-wrap gap-1">
-                  {[
-                    '- Profilaxis',
-                    '- Se le recomendó ortésicos',
-                    '- Des. calzado, antisudoral',
-                    '- Deslaminado hiperqueratosis',
-                  ].map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() =>
-                        setSessionProcedure((prev) =>
-                          prev.trim() ? `${prev.trim()}\n${tag}` : tag
-                        )
-                      }
-                      className="px-2 py-0.5 rounded bg-surface-container-high hover:bg-primary/15 text-[10px] font-semibold text-on-surface-variant hover:text-primary transition-colors"
-                    >
-                      + {tag.replace('- ', '')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <textarea
+              rows={3}
+              placeholder="Escribe libremente qué surgió en la sesión: energía, cartas, aspectos, temas o recomendaciones..."
+              value={sessionNotes}
+              onChange={(e) => setSessionNotes(e.target.value)}
+              className="w-full bg-surface-container-low/60 border border-surface-container-high rounded-xl p-2.5 text-xs font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-y leading-relaxed"
+            />
           </div>
 
           {/* Propina voluntaria para el especialista */}

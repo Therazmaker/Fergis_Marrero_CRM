@@ -943,8 +943,8 @@ export default function ClientesPage() {
                 })}
               </div>
 
-              {/* Fichas especializadas y Perfil */}
-              <div className="pt-2 border-t border-surface-container-high/60 grid grid-cols-3 gap-1.5">
+              {/* Perfil y Ficha Energética */}
+              <div className="pt-2 border-t border-surface-container-high/60 grid grid-cols-2 gap-1.5">
                 <Link
                   href={`/pacientes/${client.id}`}
                   className="py-2 px-2 rounded-xl bg-surface-container-high text-on-surface hover:bg-primary hover:text-white transition-all text-xs font-bold text-center flex items-center justify-center gap-1"
@@ -953,18 +953,11 @@ export default function ClientesPage() {
                   <span>Perfil</span>
                 </Link>
                 <Link
-                  href={`/pacientes/${client.id}/podologia`}
-                  className="py-2 px-2 rounded-xl bg-primary-container/10 text-primary hover:bg-primary-container hover:text-white transition-all text-xs font-bold text-center flex items-center justify-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-[15px]">footprint</span>
-                  <span>Podología</span>
-                </Link>
-                <Link
                   href={`/pacientes/${client.id}/masaje`}
-                  className="py-2 px-2 rounded-xl bg-secondary-container/40 text-secondary hover:bg-secondary hover:text-white transition-all text-xs font-bold text-center flex items-center justify-center gap-1"
+                  className="py-2 px-2 rounded-xl bg-primary-fixed/70 text-primary hover:bg-primary hover:text-white transition-all text-xs font-bold text-center flex items-center justify-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[15px]">spa</span>
-                  <span>Masaje</span>
+                  <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
+                  <span>Ficha Energética</span>
                 </Link>
               </div>
             </div>
@@ -975,7 +968,7 @@ export default function ClientesPage() {
         {viewMode === 'list' && (
           <div className="bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-xs overflow-hidden">
             <div className="hidden md:grid grid-cols-[2fr_1.2fr_1.6fr_auto_auto] gap-3 px-4 py-2 bg-surface-container-low text-[10px] uppercase tracking-wider font-bold text-outline border-b border-surface-container-high/60">
-              <span>Paciente</span>
+              <span>Cliente</span>
               <span>Contacto</span>
               <span>Etiquetas</span>
               <span className="text-center">Visitas</span>
@@ -1036,18 +1029,11 @@ export default function ClientesPage() {
                       <span className="material-symbols-outlined text-[18px]">person</span>
                     </Link>
                     <Link
-                      href={`/pacientes/${client.id}/podologia`}
-                      title="Ficha de podología"
-                      className="w-8 h-8 flex items-center justify-center rounded-full text-primary hover:bg-primary-container/20 transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">footprint</span>
-                    </Link>
-                    <Link
                       href={`/pacientes/${client.id}/masaje`}
-                      title="Ficha de masaje"
-                      className="w-8 h-8 flex items-center justify-center rounded-full text-secondary hover:bg-secondary-container/50 transition-colors"
+                      title="Ficha Energética"
+                      className="w-8 h-8 flex items-center justify-center rounded-full text-primary hover:bg-primary-fixed/70 transition-colors"
                     >
-                      <span className="material-symbols-outlined text-[18px]">spa</span>
+                      <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
                     </Link>
                     <button
                       onClick={() => openEdit(client)}
