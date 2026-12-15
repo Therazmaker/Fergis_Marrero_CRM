@@ -17,6 +17,12 @@ const EXPENSE_CATEGORIES: { label: string; value: Expense['category']; icon: str
   { label: 'Otros Gastos', value: 'otros', icon: 'receipt_long' },
 ];
 
+const EXTRA_INCOME_CATEGORIES: { label: string; value: Expense['category']; icon: string }[] = [
+  { label: 'Sueldo / Trabajo', value: 'ingreso_trabajo', icon: 'work' },
+  { label: 'Comisiones / Bonos', value: 'ingreso_comision', icon: 'workspace_premium' },
+  { label: 'Otros Ingresos', value: 'ingreso_otros', icon: 'add_card' },
+];
+
 const PAYMENT_METHODS: { label: string; value: PaymentMethod; icon: string }[] = [
   { label: 'Yape / Plin', value: 'yape_plin', icon: 'qr_code_2' },
   { label: 'Transferencia', value: 'transferencia', icon: 'account_balance' },
@@ -27,6 +33,10 @@ const PAYMENT_METHODS: { label: string; value: PaymentMethod; icon: string }[] =
 
 type PeriodFilter = 'hoy' | 'semana' | 'quincena1' | 'quincena2' | 'mes' | 'todos';
 
+function isExtraIncome(e: Expense): boolean {
+  return typeof e.category === 'string' && e.category.startsWith('ingreso_');
+}
+
 function getDiscipline(apt: Appointment): 'astrologia' | 'tarot' {
   if (apt.discipline === 'tarot' || apt.discipline === 'masaje') return 'tarot';
   if (/tarot|or[aá]culo|cartas|pregunta/i.test(apt.serviceName || '')) return 'tarot';
@@ -35,22 +45,22 @@ function getDiscipline(apt: Appointment): 'astrologia' | 'tarot' {
 
 export default function ContabilidadPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [cashMovements, setCashMovements] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const [period, setPeriod] = useState<PeriodFilter>('mes');
   const [selectedDiscipline, setSelectedDiscipline] = useState<'todas' | 'astrologia' | 'tarot'>('todas');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Modal Nuevo Gasto / Comisión
-  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
-  const [expDesc, setExpDesc] = useState('');
-  const [expAmount, setExpAmount] = useState('');
-  const [expCategory, setExpCategory] = useState<Expense['category']>('comisiones');
-  const [expPaymentMethod, setExpPaymentMethod] = useState<PaymentMethod>('paypal');
-  const [expDate, setExpDate] = useState(getLocalDateStr());
-  const [expNotes, setExpNotes] = useState('');
-  const [isSavingExp, setIsSavingExp] = useState(false);
+  // Modal Nuevo Gasto / Comisión o Ingreso Extra
+  const [modalMode, setModalMode] = useState<'expense' | 'income' | null>(null);
+  const [movDesc, setMovDesc] = useState('');
+  const [movAmount, setMovAmount] = useState('');
+  const [movCategory, setMovCategory] = useState<Expense['category']>('comisiones');
+  const [movPaymentMethod, setMovPaymentMethod] = useState<PaymentMethod>('paypal');
+  const [movDate, setMovDate] = useState(getLocalDateStr());
+  const [movNotes, setMovNotes] = useState('');
+  const [isSavingMov, setIsSavingMov] = useState(false);
 
   const currency = useMemo(() => loadCurrencySettings(), []);
 
@@ -59,7 +69,7 @@ export default function ContabilidadPage() {
     Promise.all([dbService.getAppointments(), dbService.getExpenses()]).then(([apts, exps]) => {
       if (mounted) {
         setAppointments(apts);
-        setExpenses(exps);
+        setCashMovements(exps);
         setIsLoading(false);
       }
     });
@@ -109,11 +119,18 @@ export default function ContabilidadPage() {
       .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
   }, [appointments, period]);
 
-  const periodExpenses = useMemo(() => {
-    return expenses
-      .filter((e) => inPeriod(e.date))
+  // Separar ingresos extra (trabajo/otros) vs gastos reales
+  const periodExtraIncomes = useMemo(() => {
+    return cashMovements
+      .filter((e) => isExtraIncome(e) && inPeriod(e.date))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  }, [expenses, period]);
+  }, [cashMovements, period]);
+
+  const periodExpenses = useMemo(() => {
+    return cashMovements
+      .filter((e) => !isExtraIncome(e) && inPeriod(e.date))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }, [cashMovements, period]);
 
   // Monto efectivamente recibido por una consulta
   const getCollectedAmount = (apt: Appointment): number => {
@@ -124,7 +141,10 @@ export default function ContabilidadPage() {
   };
 
   // KPIs principales
-  const totalIncome = paidApts.reduce((sum, a) => sum + getCollectedAmount(a), 0);
+  const consultationsIncome = paidApts.reduce((sum, a) => sum + getCollectedAmount(a), 0);
+  const extraIncomeTotal = periodExtraIncomes.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const totalIncome = consultationsIncome + extraIncomeTotal;
+
   const totalCommissions = periodExpenses
     .filter((e) => e.category === 'comisiones')
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
@@ -134,7 +154,7 @@ export default function ContabilidadPage() {
   const totalExpenses = totalCommissions + otherExpenses;
   const netProfit = totalIncome - totalExpenses;
 
-  // Desglose por método de pago
+  // Desglose por método de pago (incluye consultas + ingresos extra - egresos)
   const paymentBreakdown = PAYMENT_METHODS.map((pm) => {
     let income = 0;
     let incomeCount = 0;
@@ -142,6 +162,12 @@ export default function ContabilidadPage() {
       const amt = getAptAmountForMethod(apt, pm.value);
       if (amt > 0) {
         income += amt;
+        incomeCount += 1;
+      }
+    });
+    periodExtraIncomes.forEach((inc) => {
+      if (inc.paymentMethod === pm.value) {
+        income += Number(inc.amount) || 0;
         incomeCount += 1;
       }
     });
@@ -157,7 +183,7 @@ export default function ContabilidadPage() {
     };
   });
 
-  // Desglose Astrología vs Tarot
+  // Desglose por fuente: Astrología vs Tarot vs Trabajo / Otros Ingresos
   const astroApts = paidApts.filter((a) => getDiscipline(a) === 'astrologia');
   const tarotApts = paidApts.filter((a) => getDiscipline(a) === 'tarot');
   const astroIncome = astroApts.reduce((s, a) => s + getCollectedAmount(a), 0);
@@ -178,38 +204,44 @@ export default function ContabilidadPage() {
     return true;
   });
 
-  const openExpenseModal = (presetCategory: Expense['category'] = 'comisiones') => {
-    setExpCategory(presetCategory);
-    setExpPaymentMethod(presetCategory === 'comisiones' ? 'paypal' : 'yape_plin');
-    setExpDesc('');
-    setExpAmount('');
-    setExpDate(getLocalDateStr());
-    setExpNotes('');
-    setIsExpenseModalOpen(true);
+  const openModal = (mode: 'expense' | 'income', presetCategory?: Expense['category']) => {
+    setModalMode(mode);
+    if (mode === 'income') {
+      setMovCategory(presetCategory || 'ingreso_trabajo');
+      setMovPaymentMethod('transferencia');
+    } else {
+      const cat = presetCategory || 'comisiones';
+      setMovCategory(cat);
+      setMovPaymentMethod(cat === 'comisiones' ? 'paypal' : 'yape_plin');
+    }
+    setMovDesc('');
+    setMovAmount('');
+    setMovDate(getLocalDateStr());
+    setMovNotes('');
   };
 
-  const handleCreateExpense = async (e: React.FormEvent) => {
+  const handleSaveMovement = async (e: React.FormEvent) => {
     e.preventDefault();
-    const amountNum = Number(expAmount) || 0;
-    if (!expDesc.trim() || amountNum <= 0 || isSavingExp) return;
-    setIsSavingExp(true);
+    const amountNum = Number(movAmount) || 0;
+    if (!movDesc.trim() || amountNum <= 0 || isSavingMov) return;
+    setIsSavingMov(true);
     const created = await dbService.createExpense({
-      description: expDesc.trim(),
+      description: movDesc.trim(),
       amount: amountNum,
-      category: expCategory,
-      date: expDate || getLocalDateStr(),
-      paymentMethod: expPaymentMethod,
-      notes: expNotes.trim() || undefined,
+      category: movCategory,
+      date: movDate || getLocalDateStr(),
+      paymentMethod: movPaymentMethod,
+      notes: movNotes.trim() || undefined,
     });
-    setExpenses((prev) => [created, ...prev]);
-    setIsSavingExp(false);
-    setIsExpenseModalOpen(false);
+    setCashMovements((prev) => [created, ...prev]);
+    setIsSavingMov(false);
+    setModalMode(null);
   };
 
-  const handleDeleteExpense = async (exp: Expense) => {
-    if (!confirm(`¿Eliminar "${exp.description}" (S/ ${exp.amount.toFixed(2)})?`)) return;
-    await dbService.deleteExpense(exp.id);
-    setExpenses((prev) => prev.filter((e) => e.id !== exp.id));
+  const handleDeleteMovement = async (item: Expense) => {
+    if (!confirm(`¿Eliminar "${item.description}" (S/ ${Number(item.amount).toFixed(2)})?`)) return;
+    await dbService.deleteExpense(item.id);
+    setCashMovements((prev) => prev.filter((e) => e.id !== item.id));
   };
 
   const handleExportExcel = () => {
@@ -219,7 +251,10 @@ export default function ContabilidadPage() {
       openingCash: 0,
       countedPhysicalCash: null,
       cashierName: 'Fergis Marrero',
-      closingNotes: '',
+      closingNotes:
+        extraIncomeTotal > 0
+          ? `Incluye S/ ${extraIncomeTotal.toFixed(2)} en ingresos externos (trabajo / otros).`
+          : '',
       appointments: paidApts,
       expenses: periodExpenses,
     });
@@ -238,7 +273,7 @@ export default function ContabilidadPage() {
               Caja &amp; Contabilidad
             </h1>
             <p className="text-xs text-on-surface-variant">
-              Ingresos, comisiones PayPal / Ligo y balance neto · Fergis Marrero
+              Consultas, ingresos de trabajo/extras, comisiones y balance neto · Fergis Marrero
             </p>
           </div>
         </div>
@@ -246,20 +281,29 @@ export default function ContabilidadPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={handleExportExcel}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-lowest text-primary border border-primary/25 shadow-xs hover:bg-surface-container text-xs font-bold transition-all"
+            onClick={() => openModal('income', 'ingreso_trabajo')}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 text-white shadow-sm hover:bg-emerald-800 active:scale-95 text-xs font-bold transition-all"
           >
-            <span className="material-symbols-outlined text-[17px]">download</span>
-            <span>Excel (.xls)</span>
+            <span className="material-symbols-outlined text-[17px]">add_circle</span>
+            <span>+ Agregar Ingreso</span>
           </button>
 
           <button
             type="button"
-            onClick={() => openExpenseModal('comisiones')}
+            onClick={() => openModal('expense', 'comisiones')}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white shadow-sm hover:bg-primary-container active:scale-95 text-xs font-bold transition-all"
           >
-            <span className="material-symbols-outlined text-[17px]">add_circle</span>
+            <span className="material-symbols-outlined text-[17px]">remove_circle</span>
             <span>+ Comisión / Gasto</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest text-primary border border-primary/25 shadow-xs hover:bg-surface-container text-xs font-bold transition-all"
+          >
+            <span className="material-symbols-outlined text-[17px]">download</span>
+            <span>Excel</span>
           </button>
         </div>
       </div>
@@ -295,12 +339,14 @@ export default function ContabilidadPage() {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high/80 shadow-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-on-surface-variant">Ingresos Brutos</span>
-            <span className="material-symbols-outlined text-[18px] text-primary">trending_up</span>
+            <span className="text-xs font-bold text-on-surface-variant">Ingresos Totales</span>
+            <span className="material-symbols-outlined text-[18px] text-emerald-700">trending_up</span>
           </div>
           <p className="font-serif text-2xl font-bold text-primary">S/ {totalIncome.toFixed(2)}</p>
           <p className="text-[11px] text-outline font-medium">
-            {paidApts.length} consulta{paidApts.length !== 1 ? 's' : ''} · ≈ {formatUsd(penToUsd(totalIncome, currency))}
+            {extraIncomeTotal > 0
+              ? `S/ ${consultationsIncome.toFixed(0)} consultas · S/ ${extraIncomeTotal.toFixed(0)} extras`
+              : `${paidApts.length} consulta${paidApts.length !== 1 ? 's' : ''} · ≈ ${formatUsd(penToUsd(totalIncome, currency))}`}
           </p>
         </div>
 
@@ -330,7 +376,7 @@ export default function ContabilidadPage() {
 
         <div className="p-4 rounded-2xl bg-primary text-white shadow-sm space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-primary-fixed">Ganancia Neta Real</span>
+            <span className="text-xs font-bold text-primary-fixed">Balance Neto Real</span>
             <span className="material-symbols-outlined text-[18px] text-secondary-fixed">savings</span>
           </div>
           <p className="font-serif text-2xl font-bold text-white">S/ {netProfit.toFixed(2)}</p>
@@ -372,7 +418,7 @@ export default function ContabilidadPage() {
               <div className="space-y-0.5 text-[11px]">
                 <div className="flex justify-between text-on-surface-variant">
                   <span>(+) Ingresos:</span>
-                  <span className="font-bold text-primary">S/ {pm.income.toFixed(2)}</span>
+                  <span className="font-bold text-emerald-700">S/ {pm.income.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-on-surface-variant">
                   <span>(-) Comis./Gastos:</span>
@@ -391,8 +437,8 @@ export default function ContabilidadPage() {
         </div>
       </section>
 
-      {/* Resumen por Rubro: Astrología vs Tarot */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Resumen por Fuente: Astrología vs Tarot vs Trabajo / Otros Ingresos */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high/80 shadow-xs flex items-center justify-between gap-3">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary">
@@ -404,7 +450,7 @@ export default function ContabilidadPage() {
               {astroApts.length} consulta{astroApts.length !== 1 ? 's' : ''} · {astroClients} cliente{astroClients !== 1 ? 's' : ''}
             </p>
           </div>
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-surface-container-low text-secondary border border-surface-container-high">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-surface-container-low text-secondary border border-surface-container-high">
             {totalIncome > 0 ? Math.round((astroIncome / totalIncome) * 100) : 0}%
           </span>
         </div>
@@ -420,13 +466,101 @@ export default function ContabilidadPage() {
               {tarotApts.length} consulta{tarotApts.length !== 1 ? 's' : ''} · {tarotClients} cliente{tarotClients !== 1 ? 's' : ''}
             </p>
           </div>
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-surface-container-low text-secondary border border-surface-container-high">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-surface-container-low text-secondary border border-surface-container-high">
             {totalIncome > 0 ? Math.round((tarotIncome / totalIncome) * 100) : 0}%
+          </span>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-surface-container-lowest border border-emerald-200/80 shadow-xs flex items-center justify-between gap-3">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              <span className="material-symbols-outlined text-[14px]">work</span>
+              Trabajo &amp; Otros
+            </span>
+            <p className="font-serif text-2xl font-bold text-emerald-700 pt-1">S/ {extraIncomeTotal.toFixed(2)}</p>
+            <p className="text-xs text-on-surface-variant">
+              {periodExtraIncomes.length} ingreso{periodExtraIncomes.length !== 1 ? 's' : ''} registrado{periodExtraIncomes.length !== 1 ? 's' : ''}
+            </p>
+          </div>
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            {totalIncome > 0 ? Math.round((extraIncomeTotal / totalIncome) * 100) : 0}%
           </span>
         </div>
       </section>
 
-      {/* Detalle de Cobros del Período */}
+      {/* Ingresos Externos (Trabajo y Otros) */}
+      <section className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-emerald-200/70 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-emerald-800 flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-emerald-700 text-[20px]">work</span>
+              <span>Otros Ingresos: Trabajo &amp; Extras ({periodExtraIncomes.length})</span>
+            </h2>
+            <p className="text-xs text-on-surface-variant">
+              Registra aquí tu sueldo, comisiones del trabajo o cualquier ingreso fuera de Astrología &amp; Tarot
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openModal('income', 'ingreso_trabajo')}
+            className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold hover:bg-emerald-200 transition-all"
+          >
+            + Agregar ingreso
+          </button>
+        </div>
+
+        {periodExtraIncomes.length === 0 ? (
+          <div className="py-6 text-center text-xs text-on-surface-variant bg-emerald-50/40 rounded-xl border border-dashed border-emerald-200">
+            No hay ingresos externos registrados en este período. Pulsa{' '}
+            <strong>+ Agregar Ingreso</strong> para apuntar tu sueldo u otros cobros.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {periodExtraIncomes.map((inc) => {
+              const cat = EXTRA_INCOME_CATEGORIES.find((c) => c.value === inc.category);
+              const pm = getPaymentOption(inc.paymentMethod);
+              return (
+                <div
+                  key={inc.id}
+                  className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/70 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center flex-wrap gap-1.5">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
+                        {cat?.label || 'Ingreso Extra'}
+                      </span>
+                      <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${pm.badgeClass}`}>
+                        {pm.shortLabel}
+                      </span>
+                    </div>
+                    <p className="font-bold text-sm text-on-surface truncate">{inc.description}</p>
+                    <p className="text-[11px] text-outline">
+                      {inc.date}
+                      {inc.notes ? ` · ${inc.notes}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="font-serif font-bold text-base text-emerald-700">
+                      + S/ {Number(inc.amount).toFixed(2)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMovement(inc)}
+                      title="Eliminar"
+                      className="w-8 h-8 rounded-full hover:bg-error-container/40 text-error flex items-center justify-center transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[17px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Detalle de Cobros de Consultas del Período */}
       <section className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-surface-container-high/80 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -555,19 +689,19 @@ export default function ContabilidadPage() {
 
       {/* Registro de Comisiones PayPal / Ligo y Egresos */}
       <section className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-surface-container-high/80 shadow-xs space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 className="font-serif text-lg font-bold text-primary flex items-center gap-1.5">
               <span className="material-symbols-outlined text-error text-[20px]">receipt_long</span>
               <span>Comisiones PayPal / Ligo &amp; Gastos ({periodExpenses.length})</span>
             </h2>
             <p className="text-xs text-on-surface-variant">
-              Apunta aquí cada comisión que descuente PayPal o Ligo y cualquier otro gasto del negocio
+              Apunta aquí cada comisión que descuente PayPal o Ligo y cualquier otro gasto
             </p>
           </div>
           <button
             type="button"
-            onClick={() => openExpenseModal('comisiones')}
+            onClick={() => openModal('expense', 'comisiones')}
             className="px-3 py-1.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed border border-secondary/30 text-xs font-bold hover:brightness-95 transition-all"
           >
             + Apuntar comisión
@@ -621,7 +755,7 @@ export default function ContabilidadPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleDeleteExpense(exp)}
+                      onClick={() => handleDeleteMovement(exp)}
                       title="Eliminar"
                       className="w-8 h-8 rounded-full hover:bg-error-container/40 text-error flex items-center justify-center transition-colors"
                     >
@@ -635,43 +769,53 @@ export default function ContabilidadPage() {
         )}
       </section>
 
-      {/* Modal Registrar Comisión / Gasto */}
-      {isExpenseModalOpen && (
+      {/* Modal Registrar Ingreso Extra o Comisión / Gasto */}
+      {modalMode && (
         <div className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 pb-8 sm:pb-5 shadow-2xl border border-surface-container-high space-y-4 max-h-[88vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-surface-container-high">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[18px]">percent</span>
+                <span
+                  className={`w-8 h-8 rounded-full text-white flex items-center justify-center ${
+                    modalMode === 'income' ? 'bg-emerald-700' : 'bg-primary'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {modalMode === 'income' ? 'add_card' : 'percent'}
+                  </span>
                 </span>
-                <h3 className="font-serif text-xl font-bold text-primary">
-                  Registrar Comisión o Gasto
+                <h3
+                  className={`font-serif text-xl font-bold ${
+                    modalMode === 'income' ? 'text-emerald-800' : 'text-primary'
+                  }`}
+                >
+                  {modalMode === 'income' ? 'Agregar Ingreso Extra' : 'Registrar Comisión o Gasto'}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsExpenseModalOpen(false)}
+                onClick={() => setModalMode(null)}
                 className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
-            <form onSubmit={handleCreateExpense} className="space-y-3">
+            <form onSubmit={handleSaveMovement} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-on-surface-variant block mb-1">
                   Categoría *
                 </label>
                 <select
-                  value={expCategory}
+                  value={movCategory}
                   onChange={(e) => {
                     const val = e.target.value as Expense['category'];
-                    setExpCategory(val);
-                    if (val === 'comisiones') setExpPaymentMethod('paypal');
+                    setMovCategory(val);
+                    if (val === 'comisiones') setMovPaymentMethod('paypal');
                   }}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {EXPENSE_CATEGORIES.map((c) => (
+                  {(modalMode === 'income' ? EXTRA_INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}
                     </option>
@@ -687,12 +831,14 @@ export default function ContabilidadPage() {
                   type="text"
                   required
                   placeholder={
-                    expCategory === 'comisiones'
+                    modalMode === 'income'
+                      ? 'Ej. Pago quincenal trabajo / Bono / Ingreso extra'
+                      : movCategory === 'comisiones'
                       ? 'Ej. Comisión PayPal / Retiro Ligo'
                       : 'Ej. Suscripción Zoom / Velas / Internet'
                   }
-                  value={expDesc}
-                  onChange={(e) => setExpDesc(e.target.value)}
+                  value={movDesc}
+                  onChange={(e) => setMovDesc(e.target.value)}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -703,14 +849,19 @@ export default function ContabilidadPage() {
                     Monto (S/) *
                   </label>
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
                     required
-                    min="0.1"
-                    step="0.01"
-                    placeholder="Ej. 18.50"
-                    value={expAmount}
-                    onChange={(e) => setExpAmount(e.target.value)}
-                    className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-bold text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder={modalMode === 'income' ? 'Ej. 1200' : 'Ej. 18.50'}
+                    value={movAmount}
+                    onChange={(e) => {
+                      const cleaned = e.target.value.replace(/[^0-9.]/g, '').replace(/^0+(?=\d)/, '');
+                      setMovAmount(cleaned);
+                    }}
+                    className={`w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary ${
+                      modalMode === 'income' ? 'text-emerald-800' : 'text-primary'
+                    }`}
                   />
                 </div>
 
@@ -721,8 +872,8 @@ export default function ContabilidadPage() {
                   <input
                     type="date"
                     required
-                    value={expDate}
-                    onChange={(e) => setExpDate(e.target.value)}
+                    value={movDate}
+                    onChange={(e) => setMovDate(e.target.value)}
                     className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -730,17 +881,19 @@ export default function ContabilidadPage() {
 
               <div>
                 <label className="text-xs font-bold text-on-surface-variant block mb-1">
-                  Medio de Pago / Plataforma *
+                  {modalMode === 'income' ? 'Dónde lo recibiste *' : 'Medio de Pago / Plataforma *'}
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {PAYMENT_METHODS.map((pm) => (
                     <button
                       key={pm.value}
                       type="button"
-                      onClick={() => setExpPaymentMethod(pm.value)}
+                      onClick={() => setMovPaymentMethod(pm.value)}
                       className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
-                        expPaymentMethod === pm.value
-                          ? 'bg-primary text-white border-primary shadow-xs'
+                        movPaymentMethod === pm.value
+                          ? modalMode === 'income'
+                            ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                            : 'bg-primary text-white border-primary shadow-xs'
                           : 'bg-surface-container-low text-on-surface-variant border-surface-container-high hover:border-primary/40'
                       }`}
                     >
@@ -757,22 +910,36 @@ export default function ContabilidadPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="Ej. Retiro de $100 USD a cuenta soles"
-                  value={expNotes}
-                  onChange={(e) => setExpNotes(e.target.value)}
+                  placeholder={
+                    modalMode === 'income'
+                      ? 'Ej. Pago de quincena / Depósito BCP'
+                      : 'Ej. Retiro de $100 USD a cuenta soles'
+                  }
+                  value={movNotes}
+                  onChange={(e) => setMovNotes(e.target.value)}
                   className="w-full bg-surface-container-low border border-surface-container-high rounded-xl p-3 text-xs font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={isSavingExp}
-                className="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-xs shadow-md hover:bg-primary-container transition-all mt-2 flex items-center justify-center gap-2 disabled:opacity-60"
+                disabled={isSavingMov}
+                className={`w-full py-3.5 rounded-xl text-white font-bold text-xs shadow-md transition-all mt-2 flex items-center justify-center gap-2 disabled:opacity-60 ${
+                  modalMode === 'income'
+                    ? 'bg-emerald-700 hover:bg-emerald-800'
+                    : 'bg-primary hover:bg-primary-container'
+                }`}
               >
                 <span className="material-symbols-outlined text-[16px]">
-                  {isSavingExp ? 'sync' : 'save'}
+                  {isSavingMov ? 'sync' : 'save'}
                 </span>
-                <span>{isSavingExp ? 'Guardando...' : 'Guardar en Caja'}</span>
+                <span>
+                  {isSavingMov
+                    ? 'Guardando...'
+                    : modalMode === 'income'
+                    ? 'Guardar Ingreso en Caja'
+                    : 'Guardar en Caja'}
+                </span>
               </button>
             </form>
           </div>

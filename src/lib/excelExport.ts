@@ -29,6 +29,9 @@ const EXPENSE_CATEGORY_LABELS: Record<Expense['category'], string> = {
   alquiler: 'Espacio / Estudio',
   personal: 'Honorarios / Personal',
   otros: 'Otros Gastos',
+  ingreso_trabajo: 'Ingreso: Sueldo / Trabajo',
+  ingreso_comision: 'Ingreso: Comisiones / Bonos',
+  ingreso_otros: 'Ingreso: Otros Ingresos',
 };
 
 function escapeXml(val: unknown): string {

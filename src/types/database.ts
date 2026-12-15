@@ -11,7 +11,16 @@ export interface Expense {
   id: string;
   description: string;
   amount: number;
-  category: 'comisiones' | 'insumos' | 'alquiler' | 'servicios' | 'personal' | 'otros';
+  category:
+    | 'comisiones'
+    | 'insumos'
+    | 'alquiler'
+    | 'servicios'
+    | 'personal'
+    | 'otros'
+    | 'ingreso_trabajo'
+    | 'ingreso_comision'
+    | 'ingreso_otros';
   date: string;
   paymentMethod: PaymentMethod;
   notes?: string;
