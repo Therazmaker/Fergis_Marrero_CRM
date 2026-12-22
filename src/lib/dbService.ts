@@ -399,7 +399,7 @@ export const dbService = {
         action: 'insert',
         recordId: id,
         payload: row,
-        label: `Nuevo paciente: ${client.name}`,
+        label: `Nuevo cliente: ${client.name}`,
       });
       return newClient;
     }
@@ -412,7 +412,7 @@ export const dbService = {
           action: 'insert',
           recordId: id,
           payload: row,
-          label: `Nuevo paciente: ${client.name}`,
+          label: `Nuevo cliente: ${client.name}`,
         });
         return newClient;
       }
@@ -428,7 +428,7 @@ export const dbService = {
         action: 'insert',
         recordId: id,
         payload: row,
-        label: `Nuevo paciente: ${client.name}`,
+        label: `Nuevo cliente: ${client.name}`,
       });
       return newClient;
     }
@@ -495,7 +495,7 @@ export const dbService = {
         action: 'update',
         recordId: id,
         payload,
-        label: `Editar paciente: ${updates.name || ''}`,
+        label: `Editar cliente: ${updates.name || ''}`,
       });
       return updatedLocal;
     }
@@ -513,7 +513,7 @@ export const dbService = {
           action: 'update',
           recordId: id,
           payload,
-          label: `Editar paciente: ${updates.name || ''}`,
+          label: `Editar cliente: ${updates.name || ''}`,
         });
         return updatedLocal;
       }
@@ -524,7 +524,7 @@ export const dbService = {
         action: 'update',
         recordId: id,
         payload,
-        label: `Editar paciente: ${updates.name || ''}`,
+        label: `Editar cliente: ${updates.name || ''}`,
       });
       return updatedLocal;
     }
@@ -544,7 +544,7 @@ export const dbService = {
         table: 'clients',
         action: 'delete',
         recordId: id,
-        label: 'Eliminar paciente',
+        label: 'Eliminar cliente',
       });
       return true;
     }
@@ -556,7 +556,7 @@ export const dbService = {
           table: 'clients',
           action: 'delete',
           recordId: id,
-          label: 'Eliminar paciente',
+          label: 'Eliminar cliente',
         });
       }
       return true;
@@ -565,7 +565,7 @@ export const dbService = {
         table: 'clients',
         action: 'delete',
         recordId: id,
-        label: 'Eliminar paciente',
+        label: 'Eliminar cliente',
       });
       return true;
     }

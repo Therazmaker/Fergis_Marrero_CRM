@@ -197,7 +197,7 @@ function ClientFormModal({
           country: initial.country || '',
           zodiacSign: initial.zodiacSign || getZodiacSignFromDate(initial.birthdate || ''),
           condition: initial.tags
-            .filter((t) => !['Nuevo Paciente', 'Paciente'].includes(t) && !t.toLowerCase().includes('vip'))
+            .filter((t) => !['Nuevo Cliente', 'Cliente'].includes(t) && !t.toLowerCase().includes('vip'))
             .join(', '),
           preexistingConditions:
             initial.preexistingConditions ||
@@ -550,7 +550,7 @@ export default function ClientesPage() {
   };
 
   // Calcular lista dinámica de pestañas de filtro
-  const clientTags = clients.flatMap((c) => c.tags).filter((t) => t && !t.toLowerCase().includes('vip') && t !== 'Nuevo Paciente' && t !== 'Paciente');
+  const clientTags = clients.flatMap((c) => c.tags).filter((t) => t && !t.toLowerCase().includes('vip') && t !== 'Nuevo Cliente' && t !== 'Cliente');
   const allAvailableTags = Array.from(new Set([...customTags, ...clientTags]));
   const tagsList = ['all', ...allAvailableTags];
 
@@ -796,20 +796,20 @@ export default function ClientesPage() {
       {isLoading ? (
         <div className="py-12 flex flex-col items-center gap-2 text-on-surface-variant">
           <span className="material-symbols-outlined text-3xl animate-spin text-primary">sync</span>
-          <span className="text-xs font-medium">Cargando pacientes...</span>
+          <span className="text-xs font-medium">Cargando clientes...</span>
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-16 flex flex-col items-center gap-3 text-on-surface-variant">
           <span className="material-symbols-outlined text-5xl text-outline">group_off</span>
           <span className="text-sm font-medium text-center">
-            {clients.length === 0 ? 'Aún no hay pacientes registrados' : 'Sin resultados para tu búsqueda'}
+            {clients.length === 0 ? 'Aún no hay clientes registrados' : 'Sin resultados para tu búsqueda'}
           </span>
           {clients.length === 0 && (
             <button
               onClick={openCreate}
               className="mt-1 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-container transition-all"
             >
-              + Registrar Primer Paciente
+              + Registrar Primer Cliente
             </button>
           )}
         </div>
@@ -868,14 +868,14 @@ export default function ClientesPage() {
                   </span>
                   <button
                     onClick={() => openEdit(client)}
-                    aria-label="Editar paciente"
+                    aria-label="Editar cliente"
                     className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-primary-container/20 text-primary transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]">edit</span>
                   </button>
                   <button
                     onClick={() => setClientToDelete(client)}
-                    aria-label="Eliminar paciente"
+                    aria-label="Eliminar cliente"
                     className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-error-container/40 text-error transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]">delete</span>
@@ -917,7 +917,7 @@ export default function ClientesPage() {
                 </p>
               )}
 
-              {/* Tags personalizadas del paciente */}
+              {/* Tags personalizadas del cliente */}
               <div className="flex flex-wrap gap-1.5">
                 {client.tags.map((t) => {
                   const isAlert = t.includes('Diabético') || t.includes('Látex') || t.toLowerCase().includes('alergia');
@@ -980,7 +980,7 @@ export default function ClientesPage() {
                   key={client.id}
                   className="grid grid-cols-[1fr_auto] md:grid-cols-[2fr_1.2fr_1.6fr_auto_auto] items-center gap-x-3 gap-y-1 px-3 md:px-4 py-2.5 hover:bg-surface-container-low/60 transition-colors"
                 >
-                  {/* Paciente */}
+                  {/* Cliente */}
                   <Link href={`/pacientes/${client.id}`} className="flex items-center gap-2.5 min-w-0 group">
                     <div className={`w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center flex-shrink-0 border border-surface-container-high group-hover:ring-2 group-hover:ring-primary/40 transition-all ${avatarColor(client.id)}`}>
                       {getInitials(client.name)}
@@ -1037,14 +1037,14 @@ export default function ClientesPage() {
                     </Link>
                     <button
                       onClick={() => openEdit(client)}
-                      aria-label="Editar paciente"
+                      aria-label="Editar cliente"
                       className="w-8 h-8 flex items-center justify-center rounded-full text-primary hover:bg-primary-container/20 transition-colors"
                     >
                       <span className="material-symbols-outlined text-[18px]">edit</span>
                     </button>
                     <button
                       onClick={() => setClientToDelete(client)}
-                      aria-label="Eliminar paciente"
+                      aria-label="Eliminar cliente"
                       className="w-8 h-8 flex items-center justify-center rounded-full text-error hover:bg-error-container/40 transition-colors"
                     >
                       <span className="material-symbols-outlined text-[18px]">delete</span>

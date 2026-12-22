@@ -109,7 +109,7 @@ export default function PacienteGeneralPage() {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-on-surface-variant gap-2">
         <span className="material-symbols-outlined text-3xl animate-spin text-primary">sync</span>
-        <span className="text-xs">Cargando perfil e historial del paciente...</span>
+        <span className="text-xs">Cargando perfil e historial del cliente...</span>
       </div>
     );
   }
@@ -353,7 +353,7 @@ export default function PacienteGeneralPage() {
 
   return (
     <div className="flex flex-col w-full pb-12 space-y-5">
-      {/* Cabecera del Paciente */}
+      {/* Cabecera del Cliente */}
       <section className="bg-surface-container-lowest rounded-2xl shadow-xs border border-surface-container-high/60 p-4 sm:p-5 flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
@@ -423,7 +423,7 @@ export default function PacienteGeneralPage() {
               <p className="text-xs text-on-surface font-semibold">
                 {client.preexistingConditions && client.preexistingConditions.length > 0
                   ? client.preexistingConditions.join(', ')
-                  : client.medicalAlertDescription || 'Paciente con protocolo clínico especial.'}
+                  : client.medicalAlertDescription || 'Cliente con protocolo clínico especial.'}
               </p>
               {client.medicalHistory && (
                 <p className="text-[11px] text-on-surface">

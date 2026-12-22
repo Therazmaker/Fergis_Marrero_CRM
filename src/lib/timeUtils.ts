@@ -29,13 +29,11 @@ export function formatHourSlot12(hourStr?: string): string {
   return `${hour12}:00 ${period}`;
 }
 
-// Genera las opciones estándar de horarios de spa para el selector (08:00 AM a 09:00 PM cada 15 o 30 min)
+// Genera todas las opciones de horario (24 horas: 12:00 AM a 11:45 PM cada 15 min)
 export function getTimeOptions12(): { value24: string; label12: string }[] {
   const options: { value24: string; label12: string }[] = [];
-  // De 08:00 a 21:00 cada 15 min
-  for (let h = 8; h <= 21; h++) {
+  for (let h = 0; h <= 23; h++) {
     for (const m of [0, 15, 30, 45]) {
-      if (h === 21 && m > 0) break;
       const h24 = String(h).padStart(2, '0');
       const mStr = String(m).padStart(2, '0');
       const val = `${h24}:${mStr}`;

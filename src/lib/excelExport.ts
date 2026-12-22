@@ -511,7 +511,7 @@ export function exportCashReconciliationExcel(input: CashReconciliationReportInp
    <Row ss:Height="22">
     ${cellString('Fecha', 'sTableHeader')}
     ${cellString('Hora', 'sTableHeader')}
-    ${cellString('Paciente / Cliente', 'sTableHeader')}
+    ${cellString('Cliente / Cliente', 'sTableHeader')}
     ${cellString('Teléfono', 'sTableHeader')}
     ${cellString('Disciplina', 'sTableHeader')}
     ${cellString('Servicio / Tratamiento', 'sTableHeader')}

@@ -14,6 +14,14 @@ type ViewMode = 'calendar' | 'list';
 type CalendarRange = 'dia' | 'semana' | 'quincena' | 'mensual';
 
 const HOURS = [
+  '00:00',
+  '01:00',
+  '02:00',
+  '03:00',
+  '04:00',
+  '05:00',
+  '06:00',
+  '07:00',
   '08:00',
   '09:00',
   '10:00',
@@ -27,6 +35,9 @@ const HOURS = [
   '18:00',
   '19:00',
   '20:00',
+  '21:00',
+  '22:00',
+  '23:00',
 ];
 
 const DAY_NAMES_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];

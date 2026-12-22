@@ -97,7 +97,7 @@ export default function ReportesPage() {
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-tertiary text-xl">chat</span>
             <h3 className="font-serif text-lg font-bold text-primary">
-              Pacientes con Retorno Pendiente (&gt; 6 semanas)
+              Clientes con Retorno Pendiente (&gt; 6 semanas)
             </h3>
           </div>
           <span className="text-xs bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-0.5 rounded-full font-bold">

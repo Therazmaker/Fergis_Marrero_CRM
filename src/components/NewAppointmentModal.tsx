@@ -282,20 +282,20 @@ export default function NewAppointmentModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 1. Paciente */}
+          {/* 1. Cliente */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-secondary block">
-                1. Paciente / Cliente *
+                1. Cliente / Cliente *
               </label>
               <Link href="/clientes" onClick={onClose} className="text-[11px] text-primary font-bold hover:underline">
-                + Crear Paciente
+                + Crear Cliente
               </Link>
             </div>
 
             {clients.length === 0 ? (
               <p className="text-xs text-error font-medium p-3 rounded-xl bg-error-container/30 border border-error/20">
-                No hay pacientes registrados aún. Primero agrega un paciente en el Directorio.
+                No hay clientes registrados aún. Primero agrega un cliente en el Directorio.
               </p>
             ) : (
               <div className="relative space-y-1.5">
@@ -306,7 +306,7 @@ export default function NewAppointmentModal({
                   <input
                     type="text"
                     required
-                    placeholder="Escribe el nombre o teléfono del paciente..."
+                    placeholder="Escribe el nombre o teléfono del cliente..."
                     value={clientSearchQuery}
                     onFocus={() => setIsClientDropdownOpen(true)}
                     onChange={(e) => {
@@ -333,7 +333,7 @@ export default function NewAppointmentModal({
                       type="button"
                       onClick={() => setIsClientDropdownOpen((v) => !v)}
                       className="w-7 h-7 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface flex items-center justify-center"
-                      title="Ver lista de pacientes"
+                      title="Ver lista de clientes"
                     >
                       <span className="material-symbols-outlined text-[18px]">
                         {isClientDropdownOpen ? 'expand_less' : 'expand_more'}
@@ -347,13 +347,13 @@ export default function NewAppointmentModal({
                   <div className="absolute z-30 left-0 right-0 mt-1 bg-surface-container-lowest border-2 border-primary/20 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-surface-container-high/60 animate-fadeIn">
                     {filteredClients.length === 0 ? (
                       <div className="p-3 text-center text-xs text-outline space-y-1">
-                        <p>No se encontró ningún paciente con &quot;{clientSearchQuery}&quot;</p>
+                        <p>No se encontró ningún cliente con &quot;{clientSearchQuery}&quot;</p>
                         <Link
                           href="/clientes"
                           onClick={onClose}
                           className="inline-block text-primary font-bold hover:underline"
                         >
-                          + Registrar nuevo paciente
+                          + Registrar nuevo cliente
                         </Link>
                       </div>
                     ) : (
@@ -409,7 +409,7 @@ export default function NewAppointmentModal({
                   </div>
                 )}
 
-                {/* Confirmación del paciente seleccionado */}
+                {/* Confirmación del cliente seleccionado */}
                 {client && selectedClientId && (
                   <div className="flex items-center justify-between text-[11px] text-outline px-1">
                     <span>

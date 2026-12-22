@@ -679,7 +679,7 @@ export default function AnatomicalFootMap({
             </label>
             <textarea
               rows={2}
-              placeholder="Describe estado de la uña, tejido, profundidad, dolor referido por el paciente..."
+              placeholder="Describe estado de la uña, tejido, profundidad, dolor referido por el cliente..."
               value={editingFinding.description}
               onChange={(e) => setEditingFinding({ ...editingFinding, description: e.target.value })}
               className="w-full bg-surface-container-lowest border border-surface-container-high rounded-xl p-2.5 text-xs font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-none"

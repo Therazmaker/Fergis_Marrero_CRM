@@ -258,7 +258,7 @@ export default function FinalizeSessionModal({
       });
     }
 
-    // 3. Actualizar fecha de última visita y contador del paciente en su perfil
+    // 3. Actualizar fecha de última visita y contador del cliente en su perfil
     if (appointment.clientId) {
       const clients = await dbService.getClients();
       const client = clients.find((c) => c.id === appointment.clientId);

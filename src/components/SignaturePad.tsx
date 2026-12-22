@@ -134,7 +134,7 @@ export default function SignaturePad({
 
       <div className="bg-surface-container-low p-4 rounded-xl space-y-3 border border-surface-container-high/60">
         <p className="text-xs text-on-surface-variant leading-relaxed">
-          El paciente declara bajo protesta de decir verdad haber sido debidamente informado de los
+          El cliente declara bajo protesta de decir verdad haber sido debidamente informado de los
           riesgos, beneficios, contraindicaciones y cuidados posteriores del tratamiento de
           quiropodia, procedimientos podológicos especializados o masoterapia, en particular en
           relación con condiciones crónicas (diabetes, circulación y alergias).
